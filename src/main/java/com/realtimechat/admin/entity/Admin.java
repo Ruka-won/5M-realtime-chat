@@ -3,7 +3,7 @@ package com.realtimechat.admin.entity;
 import com.realtimechat.admin.enums.AdminStatus;
 import com.realtimechat.common.entity.BaseEntity;
 import com.realtimechat.user.entity.User;
-import com.realtimechat.user.enums.UserRole;
+import com.realtimechat.admin.enums.AdminRole;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -36,15 +36,15 @@ public class Admin extends BaseEntity {
 	private User user;
 
 	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 20)
+	@Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
 	private AdminStatus status;
 
 	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 20)
-	private UserRole role;
+	@Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
+	private AdminRole role;
 
 	@Builder
-	private Admin(User user, AdminStatus status, UserRole role) {
+	private Admin(User user, AdminStatus status, AdminRole role) {
 		this.user = user;
 		this.status = status;
 		this.role = role;

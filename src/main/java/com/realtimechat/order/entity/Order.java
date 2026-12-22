@@ -38,7 +38,7 @@ public class Order extends BaseEntity {
 	private User user;
 
 	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 20)
+	@Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
 	private OrderStatus status;
 
 	@Column(nullable = false)
