@@ -1,6 +1,6 @@
-package com.realtimechat.user.enums;
+package com.realtimechat.admin.enums;
 
-public enum UserRole {
+public enum AdminRole {
 	/** 일반 회원 */
 	USER,
 	/** 관리자 */
