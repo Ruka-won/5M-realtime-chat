@@ -84,4 +84,24 @@ public class ProductService {
 			productPage.getTotalPages()
 		);
 	}
+
+	public ProductDetailResponse getProductDetail(Long productId) {
+		// 1. 단건 상품 조회 (없으면 RuntimeException 발생)
+		Product product = productRepository.findById(productId)
+			.orElseThrow(() -> new RuntimeException("상품을 찾을 수 없습니다. id=" + productId));
+
+		// 2. 응답 DTO 변환 (엔티티 필드를 명시적으로 매핑)
+		ProductDetailResponse response = new ProductDetailResponse(
+			product.getId(),
+			product.getName(),
+			product.getPrice(),
+			product.getStock(),
+			product.getStatus(),
+			product.getSaleType()
+		);
+
+		// 3. 결과 반환
+		return response;
+	}
 }
+
