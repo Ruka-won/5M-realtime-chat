@@ -7,7 +7,13 @@ public class ProductCreateResponse {
 
 	private final Long id;
 
-	public ProductCreateResponse(Long id){
+	private final String name;
+
+	private final Integer price;
+
+	public ProductCreateResponse(Long id, String name, Integer price){
 		this.id = id;
+		this.name = name;
+		this.price =price;
 	}
 }
