@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -45,7 +46,8 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler({
 		HttpMessageNotReadableException.class,
 		MethodArgumentTypeMismatchException.class,
-		MissingServletRequestParameterException.class
+		MissingServletRequestParameterException.class,
+		HttpMediaTypeNotSupportedException.class
 	})
 	public ResponseEntity<ErrorResponse> handleRequestFormatException(HttpServletRequest request) {
 		return handleClientError(request, REQUEST_FORMAT_INVALID, null);
