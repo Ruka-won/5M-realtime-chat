@@ -36,11 +36,11 @@ public class Admin extends BaseEntity {
 	private User user;
 
 	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 20)
+	@Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
 	private AdminStatus status;
 
 	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 20)
+	@Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
 	private UserRole role;
 
 	@Builder

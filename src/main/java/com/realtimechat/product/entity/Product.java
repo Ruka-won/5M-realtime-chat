@@ -43,11 +43,11 @@ public class Product extends BaseEntity {
 	private String imageUrl;
 
 	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 20)
+	@Column(nullable = false, columnDefinition = "varchar(20)")
 	private ProductStatus status;
 
 	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 20)
+	@Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
 	private SaleType saleType;
 
 	@Builder
