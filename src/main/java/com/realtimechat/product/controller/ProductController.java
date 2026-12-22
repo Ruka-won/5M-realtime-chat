@@ -26,7 +26,7 @@ public class ProductController {
 	public ResponseEntity<ProductListResponse> getProducts(
 		@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
 	) {
-		// 1. 관리자 상품 목록 조회
+		// 1. 상품 목록 조회
 		ProductListResponse response = productService.getProducts(pageable);
 
 		// 2. HTTP 200과 DTO 직접 반환
