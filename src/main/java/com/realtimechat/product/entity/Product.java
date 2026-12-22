@@ -1,5 +1,6 @@
 package com.realtimechat.product.entity;
 
+import com.realtimechat.admin.entity.Admin;
 import com.realtimechat.common.entity.BaseEntity;
 import com.realtimechat.product.enums.ProductStatus;
 import com.realtimechat.product.enums.SaleType;
@@ -8,9 +9,12 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -26,6 +30,10 @@ public class Product extends BaseEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "admin_id")
+	private Admin admin;
 
 	@Column(nullable = false, length = 100)
 	private String name;
