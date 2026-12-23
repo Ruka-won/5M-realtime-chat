@@ -49,4 +49,19 @@ public class Admin extends BaseEntity {
 		this.status = status;
 		this.role = role;
 	}
+
+	/**
+	 * 관리자 권한 요청을 승인합니다. 상태는 APPROVED, 역할은 ADMIN이 됩니다.
+	 */
+	public void approve() {
+		this.status = AdminStatus.APPROVED;
+		this.role = AdminRole.ADMIN;
+	}
+
+	/**
+	 * 관리자 권한 요청을 거부합니다. 상태는 REJECTED가 되고 역할은 USER로 유지됩니다.
+	 */
+	public void reject() {
+		this.status = AdminStatus.REJECTED;
+	}
 }
