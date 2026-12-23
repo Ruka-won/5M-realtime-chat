@@ -16,17 +16,25 @@ public class ProductDetailResponse {
 
 	private Integer stock;
 
+	private String description;
+
+	private String imageUrl;
+
 	private ProductStatus status;
 
 	private SaleType saleType;
 
-	public ProductDetailResponse(Long id, String name, Integer price, Integer stock, ProductStatus status,
-		SaleType saleType) {
+	public ProductDetailResponse(Long id, String name, Integer price, Integer stock, String description,
+		String imageUrl,
+		ProductStatus status, SaleType saleType) {
 		this.id = id;
 		this.name = name;
 		this.price = price;
 		this.stock = stock;
+		this.description = description;
+		this.imageUrl = imageUrl;
 		this.status = status;
 		this.saleType = saleType;
 	}
 }
+

@@ -79,4 +79,25 @@ public class Product extends BaseEntity {
 		this.status = status;
 		this.saleType = saleType;
 	}
+
+	public void update(
+
+		String name,
+		Integer price,
+		Integer stock,
+		String description,
+		String imageUrl,
+		ProductStatus status,
+		SaleType saleType
+
+	) {
+
+		this.name = name;
+		this.price = price;
+		this.stock = stock;
+		this.description = description;
+		this.imageUrl = imageUrl;
+		this.status = status;
+		this.saleType = saleType;
+	}
 }
