@@ -13,6 +13,7 @@ import com.realtimechat.admin.dto.request.AdminStatusUpdateRequest;
 import com.realtimechat.admin.dto.response.AdminCreateResponse;
 import com.realtimechat.admin.dto.response.AdminStatusUpdateResponse;
 import com.realtimechat.admin.service.AdminService;
+import com.realtimechat.common.response.ApiResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -33,8 +34,9 @@ public class AdminController {
 	 * @return 201과 요청한 회원 ID, 승인 상태, 현재 권한
 	 */
 	@PostMapping("/users/{userId}/admin")
-	public ResponseEntity<AdminCreateResponse> createAdmin(@PathVariable Long userId) {
-		return ResponseEntity.status(HttpStatus.CREATED).body(adminService.createAdmin(userId));
+	public ResponseEntity<ApiResponse<AdminCreateResponse>> createAdmin(@PathVariable Long userId) {
+		AdminCreateResponse response = adminService.createAdmin(userId);
+		return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created(response));
 	}
 
 	/**
@@ -45,8 +47,9 @@ public class AdminController {
 	 * @return 200 OK와 승인 or 거부 결과 여부
 	 */
 	@PatchMapping("/users/{userId}/admin-status")
-	public ResponseEntity<AdminStatusUpdateResponse> updateAdminStatus(@PathVariable Long userId, @RequestBody
+	public ResponseEntity<ApiResponse<AdminStatusUpdateResponse>> updateAdminStatus(@PathVariable Long userId, @RequestBody
 	AdminStatusUpdateRequest request) {
-		return ResponseEntity.ok(adminService.updateAdminStatus(userId, request));
+		AdminStatusUpdateResponse response = adminService.updateAdminStatus(userId, request);
+		return ResponseEntity.ok(ApiResponse.ok(response));
 	}
 }
