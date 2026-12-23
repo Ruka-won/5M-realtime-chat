@@ -12,8 +12,10 @@ import com.realtimechat.common.exception.BusinessException;
 import com.realtimechat.common.exception.ErrorCode;
 import com.realtimechat.common.response.PageResponse;
 import com.realtimechat.product.dto.request.ProductCreateRequest;
+import com.realtimechat.product.dto.request.ProductUpdateRequest;
 import com.realtimechat.product.dto.response.ProductCreateResponse;
 import com.realtimechat.product.dto.response.ProductDetailResponse;
+import com.realtimechat.product.dto.response.ProductUpdateResponse;
 import com.realtimechat.product.entity.Product;
 import com.realtimechat.product.enums.ProductStatus;
 import com.realtimechat.product.enums.SaleType;
@@ -86,6 +88,36 @@ public class ProductService {
 
 		// 4. 결과 반환
 		return PageResponse.from(productDetailPage);
+	}
+
+	@Transactional
+	public ProductUpdateResponse updateProduct(Long productId, ProductUpdateRequest request) {
+		// 1. 상품 조회
+		Product product = productRepository.findByIdAndDeletedAtIsNull(productId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
+
+		// 2. 요청 데이터 꺼내기
+		String name = request.getName();
+		Integer price = request.getPrice();
+		Integer stock = request.getStock();
+		String description = request.getDescription();
+		String imageUrl = request.getImageUrl();
+		ProductStatus status = request.getStatus();
+		SaleType saleType = request.getSaleType();
+
+		// 3. 상품 수정
+		product.update(
+			name,
+			price,
+			stock,
+			description,
+			imageUrl,
+			status,
+			saleType
+		);
+
+		// 4. 결과 반환
+		return new ProductUpdateResponse(product.getId());
 	}
 
 
