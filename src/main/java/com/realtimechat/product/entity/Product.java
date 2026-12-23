@@ -59,7 +59,18 @@ public class Product extends BaseEntity {
 	private SaleType saleType;
 
 	@Builder
-	private Product(String name, Integer price, Integer stock, String description, String imageUrl, ProductStatus status, SaleType saleType) {
+	private Product(
+		Admin admin,
+		String name,
+		Integer price,
+		Integer stock,
+		String description,
+		String imageUrl,
+		ProductStatus status,
+		SaleType saleType
+	) {
+
+		this.admin = admin;
 		this.name = name;
 		this.price = price;
 		this.stock = stock;

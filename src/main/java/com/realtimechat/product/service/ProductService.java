@@ -1,0 +1,112 @@
+package com.realtimechat.product.service;
+
+import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.realtimechat.common.exception.BusinessException;
+import com.realtimechat.common.exception.ErrorCode;
+import com.realtimechat.common.response.PageResponse;
+import com.realtimechat.product.dto.request.ProductCreateRequest;
+import com.realtimechat.product.dto.response.ProductCreateResponse;
+import com.realtimechat.product.dto.response.ProductDetailResponse;
+import com.realtimechat.product.entity.Product;
+import com.realtimechat.product.enums.ProductStatus;
+import com.realtimechat.product.enums.SaleType;
+import com.realtimechat.product.repository.ProductRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class ProductService {
+
+	private final ProductRepository productRepository;
+
+	@Transactional
+	public ProductCreateResponse createProducts(ProductCreateRequest request) {
+
+		// 1. 요청 데이터 꺼내기
+		String name = request.getName();
+		Integer price = request.getPrice();
+		Integer stock = request.getStock();
+		String description = request.getDescription();
+		String imageUrl = request.getImageUrl();
+		ProductStatus status = request.getStatus();
+		SaleType saleType = request.getSaleType();
+
+		// 2. 상품 엔티티 생성
+		Product product = Product.builder()
+			.name(name)
+			.price(price)
+			.stock(stock)
+			.description(description)
+			.imageUrl(imageUrl)
+			.status(status)
+			.saleType(saleType)
+			.build();
+
+		// 3. 저장
+		Product savedProduct = productRepository.save(product);
+
+		// 4. 결과 반환
+		return new ProductCreateResponse(
+			savedProduct.getId(),
+			savedProduct.getName(),
+			savedProduct.getPrice());
+	}
+
+	public PageResponse<ProductDetailResponse> getProducts(Pageable pageable) {
+		// 1. 삭제되지 않은 상품 페이지 조회
+		Page<Product> productPage = productRepository.findAllByDeletedAtIsNull(pageable);
+
+		// 2. 응답 DTO 변환
+		List<ProductDetailResponse> productList = productPage.stream()
+			.map(product -> new ProductDetailResponse(
+				product.getId(),
+				product.getName(),
+				product.getPrice(),
+				product.getStock(),
+				product.getStatus(),
+				product.getSaleType()
+			))
+			.toList();
+
+		// 3. 페이지 정보와 함께 PageResponse 조립
+		Page<ProductDetailResponse> productDetailPage = new PageImpl<>(
+			productList,
+			pageable,
+			productPage.getTotalElements()
+		);
+
+		// 4. 결과 반환
+		return PageResponse.from(productDetailPage);
+	}
+
+
+
+	public ProductDetailResponse getProductDetail(Long productId) {
+		// 1. 단건 상품 조회
+		Product product = productRepository.findByIdAndDeletedAtIsNull(productId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
+
+		// 2. 응답 DTO 변환
+		ProductDetailResponse response = new ProductDetailResponse(
+			product.getId(),
+			product.getName(),
+			product.getPrice(),
+			product.getStock(),
+			product.getStatus(),
+			product.getSaleType()
+		);
+
+		// 3. 결과 반환
+		return response;
+	}
+}
+
