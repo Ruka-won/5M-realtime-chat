@@ -5,6 +5,7 @@ import org.hibernate.validator.constraints.URL;
 import com.realtimechat.product.enums.ProductStatus;
 import com.realtimechat.product.enums.SaleType;
 
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -18,9 +19,11 @@ public class ProductCreateRequest {
 	private final String name;
 
 	@NotNull(message = "가격은 필수입니다.")
+	@Min(value = 0, message = "가격은 0원 이상이어야 합니다.")
 	private final Integer price;
 
 	@NotNull(message = "재고 입력은 필수입니다.")
+	@Min(value = 0, message = "재고는 0개 이상이어야 합니다.")
 	private final Integer stock;
 
 	@NotBlank(message = "상품 설명은 필수입니다.")

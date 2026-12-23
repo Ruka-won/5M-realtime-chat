@@ -28,7 +28,7 @@ public class AdminProductController {
 		// 1. 서비스 호출로 상품 생성
 		ProductCreateResponse response = productService.createProducts(request);
 
-		// 2. 생성된 리소스 응답 반환
+		// 2. 응답 반환
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 }
