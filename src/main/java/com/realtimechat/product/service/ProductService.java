@@ -18,9 +18,11 @@ import com.realtimechat.product.dto.response.ProductDetailResponse;
 import com.realtimechat.product.dto.response.ProductUpdateResponse;
 import com.realtimechat.product.dto.response.ProductListResponse;
 import com.realtimechat.product.entity.Product;
+import com.realtimechat.product.entity.SearchHistory;
 import com.realtimechat.product.enums.ProductStatus;
 import com.realtimechat.product.enums.SaleType;
 import com.realtimechat.product.repository.ProductRepository;
+import com.realtimechat.product.repository.SearchHistoryRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -30,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 public class ProductService {
 
 	private final ProductRepository productRepository;
+	private final SearchHistoryRepository searchHistoryRepository;
 
 	@Transactional
 	public ProductCreateResponse createProducts(ProductCreateRequest request) {
@@ -64,9 +67,28 @@ public class ProductService {
 			savedProduct.getPrice());
 	}
 
-	public PageResponse<ProductListResponse> getProducts(Pageable pageable) {
-		// 1. 삭제되지 않은 상품 페이지 조회
-		Page<Product> productPage = productRepository.findAllByDeletedAtIsNull(pageable);
+	@Transactional
+	public PageResponse<ProductDetailResponse> getProducts(String keyword, Pageable pageable) {
+
+		Page<Product> productPage;
+
+		// 1. keyword가 없거나 빈칸이면 삭제되지 않은 상품 페이지 조회
+		if (keyword == null || keyword.isBlank()) {
+			productPage = productRepository.findAllByDeletedAtIsNull(pageable);
+		} else {
+			// 1-1 앞 뒤 공백 제거
+			String trimmedKeyword = keyword.strip();
+
+			// 1-2 검색 기록 저장(인기 검색어 집계용)
+			// TODO: 로그인 연동 후 검색한 회원(user) 저장
+			SearchHistory searchHistory = SearchHistory.builder()
+				.keyword(trimmedKeyword)
+				.build();
+			searchHistoryRepository.save(searchHistory);
+
+			// 1-3 상품명에 keyword가 포함된 상품 페이지 조회
+			productPage = productRepository.findAllByNameContainingAndDeletedAtIsNull(trimmedKeyword, pageable);
+		}
 
 		// 2. 응답 DTO 변환
 		List<ProductListResponse> productList = productPage.stream()
@@ -121,8 +143,6 @@ public class ProductService {
 		// 4. 결과 반환
 		return new ProductUpdateResponse(product.getId());
 	}
-
-
 
 	public ProductDetailResponse getProductDetail(Long productId) {
 		// 1. 단건 상품 조회
