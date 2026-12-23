@@ -22,7 +22,7 @@ public class ProductController {
 
 	private final ProductService productService;
 
-	@GetMapping()
+	@GetMapping
 	public ResponseEntity<ProductListResponse> getProducts(
 		@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
 	) {

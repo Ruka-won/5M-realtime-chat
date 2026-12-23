@@ -22,11 +22,11 @@ public class AdminProductController {
 	private final ProductService productService;
 
 	@PostMapping
-	public ResponseEntity<ProductCreateResponse> createPrdouct(
+	public ResponseEntity<ProductCreateResponse> createPrdoucts(
 		@Valid @RequestBody ProductCreateRequest request
 	) {
 		// 1. 서비스 호출로 상품 생성
-		ProductCreateResponse response = productService.create(request);
+		ProductCreateResponse response = productService.createProducts(request);
 
 		// 2. 생성된 리소스 응답 반환
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);

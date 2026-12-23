@@ -26,7 +26,7 @@ public class ProductService {
 	private final ProductRepository productRepository;
 
 	@Transactional
-	public ProductCreateResponse create(ProductCreateRequest request) {
+	public ProductCreateResponse createProducts(ProductCreateRequest request) {
 
 		// 1. 요청 데이터 꺼내기
 		String name = request.getName();
