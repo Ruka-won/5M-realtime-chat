@@ -20,7 +20,7 @@ public enum ErrorCode {
 	// 사용자
 
 	// 상품
-
+	PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "P001", "상품을 찾을 수 없습니다."),
 	// 장바구니
 
 	// 주문
