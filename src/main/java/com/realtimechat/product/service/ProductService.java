@@ -16,6 +16,7 @@ import com.realtimechat.product.dto.request.ProductUpdateRequest;
 import com.realtimechat.product.dto.response.ProductCreateResponse;
 import com.realtimechat.product.dto.response.ProductDetailResponse;
 import com.realtimechat.product.dto.response.ProductUpdateResponse;
+import com.realtimechat.product.dto.response.ProductListResponse;
 import com.realtimechat.product.entity.Product;
 import com.realtimechat.product.enums.ProductStatus;
 import com.realtimechat.product.enums.SaleType;
@@ -63,31 +64,32 @@ public class ProductService {
 			savedProduct.getPrice());
 	}
 
-	public PageResponse<ProductDetailResponse> getProducts(Pageable pageable) {
+	public PageResponse<ProductListResponse> getProducts(Pageable pageable) {
 		// 1. 삭제되지 않은 상품 페이지 조회
 		Page<Product> productPage = productRepository.findAllByDeletedAtIsNull(pageable);
 
 		// 2. 응답 DTO 변환
-		List<ProductDetailResponse> productList = productPage.stream()
-			.map(product -> new ProductDetailResponse(
+		List<ProductListResponse> productList = productPage.stream()
+			.map(product -> new ProductListResponse(
 				product.getId(),
 				product.getName(),
 				product.getPrice(),
 				product.getStock(),
+				product.getImageUrl(),
 				product.getStatus(),
 				product.getSaleType()
 			))
 			.toList();
 
 		// 3. 페이지 정보와 함께 PageResponse 조립
-		Page<ProductDetailResponse> productDetailPage = new PageImpl<>(
+		Page<ProductListResponse> productListPage = new PageImpl<>(
 			productList,
 			pageable,
 			productPage.getTotalElements()
 		);
 
 		// 4. 결과 반환
-		return PageResponse.from(productDetailPage);
+		return PageResponse.from(productListPage);
 	}
 
 	@Transactional
@@ -133,6 +135,8 @@ public class ProductService {
 			product.getName(),
 			product.getPrice(),
 			product.getStock(),
+			product.getDescription(),
+			product.getImageUrl(),
 			product.getStatus(),
 			product.getSaleType()
 		);

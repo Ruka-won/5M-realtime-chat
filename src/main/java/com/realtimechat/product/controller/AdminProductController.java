@@ -19,6 +19,7 @@ import com.realtimechat.product.dto.request.ProductCreateRequest;
 import com.realtimechat.product.dto.request.ProductUpdateRequest;
 import com.realtimechat.product.dto.response.ProductCreateResponse;
 import com.realtimechat.product.dto.response.ProductDetailResponse;
+import com.realtimechat.product.dto.response.ProductListResponse;
 import com.realtimechat.product.dto.response.ProductUpdateResponse;
 import com.realtimechat.product.service.ProductService;
 
@@ -33,15 +34,25 @@ public class AdminProductController {
 	private final ProductService productService;
 
 	@PostMapping
-	public ResponseEntity<ApiResponse<ProductCreateResponse>> createPrdouct(
+	public ResponseEntity<ApiResponse<ProductCreateResponse>> createProduct(
 		@Valid @RequestBody ProductCreateRequest request
 	) {
 		// 1. 상품 생성
 		ProductCreateResponse response = productService.create(request);
-
 		// 2. 응답 반환
 		return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created(response));
 	}
+
+	@GetMapping
+	public ResponseEntity<ApiResponse<PageResponse<ProductListResponse>>> getProducts(
+		@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
+	) {
+		// 1. 상품 목록 조회
+		PageResponse<ProductListResponse> response = productService.getProducts(pageable);
+		// 2. 응답 반환
+		return ResponseEntity.ok(ApiResponse.ok(response));
+	}
+
 	@PatchMapping("/{productId}")
 	public ResponseEntity<ApiResponse<ProductUpdateResponse>> updateProduct(
 		@PathVariable("productId") Long productId,
@@ -49,18 +60,14 @@ public class AdminProductController {
 	) {
 		// 1. 상품 수정
 		ProductUpdateResponse response = productService.updateProduct(productId, request);
-
 		// 2. 응답 반환
 		return ResponseEntity.ok(ApiResponse.ok(response));
 	}
 
-	@GetMapping
-	public ResponseEntity<ApiResponse<PageResponse<ProductDetailResponse>>> getProducts(
-		@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
-	) {
-		// 1. 상품 목록 조회
-		PageResponse<ProductDetailResponse> response = productService.getProducts(pageable);
-
+	@GetMapping("/{productId}")
+	public ResponseEntity<ApiResponse<ProductDetailResponse>> getProductDetail(@PathVariable ("productId") Long productId) {
+		// 1. 단건 상품 조회
+		ProductDetailResponse response = productService.getProductDetail(productId);
 		// 2. 응답 반환
 		return ResponseEntity.ok(ApiResponse.ok(response));
 	}
