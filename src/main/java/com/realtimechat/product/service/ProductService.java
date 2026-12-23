@@ -12,8 +12,11 @@ import com.realtimechat.common.exception.BusinessException;
 import com.realtimechat.common.exception.ErrorCode;
 import com.realtimechat.common.response.PageResponse;
 import com.realtimechat.product.dto.request.ProductCreateRequest;
+import com.realtimechat.product.dto.request.ProductUpdateRequest;
 import com.realtimechat.product.dto.response.ProductCreateResponse;
 import com.realtimechat.product.dto.response.ProductDetailResponse;
+import com.realtimechat.product.dto.response.ProductUpdateResponse;
+import com.realtimechat.product.dto.response.ProductListResponse;
 import com.realtimechat.product.entity.Product;
 import com.realtimechat.product.entity.SearchHistory;
 import com.realtimechat.product.enums.ProductStatus;
@@ -88,26 +91,57 @@ public class ProductService {
 		}
 
 		// 2. 응답 DTO 변환
-		List<ProductDetailResponse> productList = productPage.stream()
-			.map(product -> new ProductDetailResponse(
+		List<ProductListResponse> productList = productPage.stream()
+			.map(product -> new ProductListResponse(
 				product.getId(),
 				product.getName(),
 				product.getPrice(),
 				product.getStock(),
+				product.getImageUrl(),
 				product.getStatus(),
 				product.getSaleType()
 			))
 			.toList();
 
 		// 3. 페이지 정보와 함께 PageResponse 조립
-		Page<ProductDetailResponse> productDetailPage = new PageImpl<>(
+		Page<ProductListResponse> productListPage = new PageImpl<>(
 			productList,
 			pageable,
 			productPage.getTotalElements()
 		);
 
 		// 4. 결과 반환
-		return PageResponse.from(productDetailPage);
+		return PageResponse.from(productListPage);
+	}
+
+	@Transactional
+	public ProductUpdateResponse updateProduct(Long productId, ProductUpdateRequest request) {
+		// 1. 상품 조회
+		Product product = productRepository.findByIdAndDeletedAtIsNull(productId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
+
+		// 2. 요청 데이터 꺼내기
+		String name = request.getName();
+		Integer price = request.getPrice();
+		Integer stock = request.getStock();
+		String description = request.getDescription();
+		String imageUrl = request.getImageUrl();
+		ProductStatus status = request.getStatus();
+		SaleType saleType = request.getSaleType();
+
+		// 3. 상품 수정
+		product.update(
+			name,
+			price,
+			stock,
+			description,
+			imageUrl,
+			status,
+			saleType
+		);
+
+		// 4. 결과 반환
+		return new ProductUpdateResponse(product.getId());
 	}
 
 	public ProductDetailResponse getProductDetail(Long productId) {
@@ -121,6 +155,8 @@ public class ProductService {
 			product.getName(),
 			product.getPrice(),
 			product.getStock(),
+			product.getDescription(),
+			product.getImageUrl(),
 			product.getStatus(),
 			product.getSaleType()
 		);

@@ -10,8 +10,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.realtimechat.common.response.ApiResponse;
 import com.realtimechat.common.response.PageResponse;
 import com.realtimechat.product.dto.response.ProductDetailResponse;
+import com.realtimechat.product.dto.response.ProductListResponse;
 import com.realtimechat.product.service.ProductService;
 
 import lombok.RequiredArgsConstructor;
@@ -32,15 +34,14 @@ public class ProductController {
 		PageResponse<ProductDetailResponse> response = productService.getProducts(keyword, pageable);
 
 		// 2. 응답 반환
-		return ResponseEntity.ok(response);
+		return ResponseEntity.ok(ApiResponse.ok(response));
 	}
 
 	@GetMapping("/{productId}")
-	public ResponseEntity<ProductDetailResponse> getProductDetail(@PathVariable("productId") Long productId) {
+	public ResponseEntity<ApiResponse<ProductDetailResponse>> getProductDetail(@PathVariable ("productId") Long productId) {
 		// 1. 단건 상품 조회
 		ProductDetailResponse response = productService.getProductDetail(productId);
-
 		// 2. 응답 반환
-		return ResponseEntity.ok(response);
+		return ResponseEntity.ok(ApiResponse.ok(response));
 	}
 }
