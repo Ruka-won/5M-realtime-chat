@@ -1,5 +1,7 @@
 package com.realtimechat.admin.repository;
 
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.realtimechat.admin.entity.Admin;
@@ -12,4 +14,11 @@ public interface AdminRepository extends JpaRepository<Admin, Long> {
 	 * AndDeletedAtIsNull -> deleted_at이 비어 있는 행만 확인
 	 */
 	boolean existsByRoleAndDeletedAtIsNull(AdminRole role);
+
+	// 회원 ID로 관리자 권한 요청 찾기 (회원당 하나, user_id UK)
+	Optional<Admin> findByUserId(Long userId);
+
+	// 관리자 권한 확인
+	Optional<Admin> findByUserIdAndDeletedAtIsNull(Long userId);
+
 }
