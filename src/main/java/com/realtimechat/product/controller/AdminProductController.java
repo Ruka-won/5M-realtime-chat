@@ -38,9 +38,8 @@ public class AdminProductController {
 	public ResponseEntity<ApiResponse<ProductCreateResponse>> createProduct(
 		@Valid @RequestBody ProductCreateRequest request
 	) {
-		// 1. 상품 생성
-		ProductCreateResponse response = productService.createProducts(request);
-		// 2. 응답 반환
+		ProductCreateResponse response = productService.createProduct(request);
+
 		return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created(response));
 	}
 
@@ -49,9 +48,8 @@ public class AdminProductController {
 		@RequestParam(required = false) String keyword,
 		@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
 	) {
-		// 1. 상품 목록 조회
-		PageResponse<ProductListResponse> response = productService.getProducts(keyword,pageable);
-		// 2. 응답 반환
+		PageResponse<ProductListResponse> response = productService.getProducts(keyword, pageable);
+
 		return ResponseEntity.ok(ApiResponse.ok(response));
 	}
 
@@ -60,17 +58,17 @@ public class AdminProductController {
 		@PathVariable("productId") Long productId,
 		@Valid @RequestBody ProductUpdateRequest request
 	) {
-		// 1. 상품 수정
 		ProductUpdateResponse response = productService.updateProduct(productId, request);
-		// 2. 응답 반환
+
 		return ResponseEntity.ok(ApiResponse.ok(response));
 	}
 
 	@GetMapping("/{productId}")
-	public ResponseEntity<ApiResponse<ProductDetailResponse>> getProductDetail(@PathVariable ("productId") Long productId) {
-		// 1. 단건 상품 조회
+	public ResponseEntity<ApiResponse<ProductDetailResponse>> getProductDetail(
+		@PathVariable("productId") Long productId
+	) {
 		ProductDetailResponse response = productService.getProductDetail(productId);
-		// 2. 응답 반환
+
 		return ResponseEntity.ok(ApiResponse.ok(response));
 	}
 }

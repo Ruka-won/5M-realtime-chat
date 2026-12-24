@@ -11,20 +11,12 @@ import lombok.RequiredArgsConstructor;
 public class ProductDetailResponse {
 
 	private final Long id;
-
 	private final String name;
-
 	private final Integer price;
-
 	private final Integer stock;
-
 	private final String description;
-
 	private final String imageUrl;
-
 	private final ProductStatus status;
-
 	private final SaleType saleType;
-
 }
 

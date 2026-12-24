@@ -30,18 +30,17 @@ public class ProductController {
 		@RequestParam(required = false) String keyword,
 		@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
 	) {
-		// 1. 상품 목록 조회 (keyword가 있으면 상품명 검색)
 		PageResponse<ProductListResponse> response = productService.getProducts(keyword, pageable);
 
-		// 2. 응답 반환
 		return ResponseEntity.ok(ApiResponse.ok(response));
 	}
 
 	@GetMapping("/{productId}")
-	public ResponseEntity<ApiResponse<ProductDetailResponse>> getProductDetail(@PathVariable ("productId") Long productId) {
-		// 1. 단건 상품 조회
+	public ResponseEntity<ApiResponse<ProductDetailResponse>> getProductDetail(
+		@PathVariable("productId") Long productId
+	) {
 		ProductDetailResponse response = productService.getProductDetail(productId);
-		// 2. 응답 반환
+
 		return ResponseEntity.ok(ApiResponse.ok(response));
 	}
 }
