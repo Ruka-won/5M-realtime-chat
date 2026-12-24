@@ -2,6 +2,9 @@ package com.realtimechat.order.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,8 +14,12 @@ import com.realtimechat.cart.repository.CartItemRepository;
 import com.realtimechat.cart.repository.CartRepository;
 import com.realtimechat.common.exception.BusinessException;
 import com.realtimechat.common.exception.ErrorCode;
+import com.realtimechat.common.response.PageResponse;
 import com.realtimechat.order.dto.request.OrderCreateRequest;
 import com.realtimechat.order.dto.response.OrderCreateResponse;
+import com.realtimechat.order.dto.response.OrderDetailResponse;
+import com.realtimechat.order.dto.response.OrderItemResponse;
+import com.realtimechat.order.dto.response.OrderListResponse;
 import com.realtimechat.order.entity.Order;
 import com.realtimechat.order.entity.OrderItem;
 import com.realtimechat.order.enums.OrderStatus;
@@ -109,6 +116,81 @@ public class OrderService {
 			order.getId(),
 			order.getTotalAmount(),
 			order.getStatus()
+		);
+	}
+
+	public PageResponse<OrderListResponse> getOrders(Long userId, Pageable pageable) {
+
+		// 1. 로그인한 회원 조회
+		if (userId == null) {
+			throw new BusinessException(ErrorCode.UNAUTHORIZED);
+		}
+
+		userRepository.findByIdAndDeletedAtIsNull(userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
+
+		// 2. 내 주문만 페이지 조회
+		Page<Order> orderPage = orderRepository
+			.findAllByUserIdAndDeletedAtIsNull(userId, pageable);
+
+		// 3. 응답 DTO 변환
+		List<OrderListResponse> orderList = orderPage.stream()
+			.map(order -> new OrderListResponse(
+				order.getId(),
+				order.getStatus(),
+				order.getCreatedAt()
+			))
+			.toList();
+
+		// 4. 페이지 정보와 함께 PageResponse 조립
+		Page<OrderListResponse> orderListPage = new PageImpl<>(
+			orderList,
+			pageable,
+			orderPage.getTotalElements()
+		);
+
+		// 5. 결과 반환
+		return PageResponse.from(orderListPage);
+	}
+
+
+	public OrderDetailResponse getOrderDetail(Long userId, Long orderId) {
+
+		// 1. 로그인한 회원 조회
+		if (userId == null) {
+			throw new BusinessException(ErrorCode.UNAUTHORIZED);
+		}
+
+		userRepository.findByIdAndDeletedAtIsNull(userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
+
+		// 2. 내 주문 단건 조회
+		Order order = orderRepository.findByIdAndUserIdAndDeletedAtIsNull(orderId, userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
+
+		// 3. 주문 항목 조회
+		List<OrderItem> orderItems = orderItemRepository
+			.findAllByOrderIdAndDeletedAtIsNullOrderByIdAsc(order.getId());
+
+		// 4. 주문 항목 응답 DTO 변환
+		List<OrderItemResponse> itemList = orderItems.stream()
+			.map(orderItem -> new OrderItemResponse(
+				orderItem.getId(),
+				orderItem.getProduct().getId(),
+				orderItem.getProductName(),
+				orderItem.getUnitPrice(),
+				orderItem.getQuantity()
+			))
+			.toList();
+
+		// 5. 결과 반환
+		return new OrderDetailResponse(
+			order.getId(),
+			order.getStatus(),
+			order.getTotalAmount(),
+			order.getShippingAddress(),
+			order.getCreatedAt(),
+			itemList
 		);
 	}
 }
