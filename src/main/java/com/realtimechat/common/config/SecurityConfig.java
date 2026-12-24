@@ -77,7 +77,7 @@ public class SecurityConfig {
 					"/orders/*/refunds"
 				).authenticated()
 				// 관리자 권한 신청은 로그인 회원에게 허용
-				.requestMatchers(HttpMethod.POST, "/admin/users/*/admin").authenticated()
+				.requestMatchers(HttpMethod.POST, "/admin/users/me/admin").authenticated()
 				// 관리자 권한 승인 및 거부는 최고 관리자만 허용
 				.requestMatchers(HttpMethod.PATCH, "/admin/users/*/admin-status").hasRole("SUPER_ADMIN")
 				// 나머지 관리자 API 접근 권한 제한
