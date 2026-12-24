@@ -25,7 +25,7 @@ public enum ErrorCode {
 	// 상품
 	PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "P001", "상품을 찾을 수 없습니다."),
 	PRODUCT_SOLD_OUT(HttpStatus.CONFLICT, "P002", "품절된 상품입니다."),
-	PRODUCT_NOT_ON_SALE(HttpStatus.CONFLICT, "P003", "판매 중인 상품이 아닙니다.");
+	PRODUCT_NOT_ON_SALE(HttpStatus.CONFLICT, "P003", "판매 중인 상품이 아닙니다."),
 
 	// 장바구니
 

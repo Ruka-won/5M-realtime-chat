@@ -4,32 +4,24 @@ import com.realtimechat.product.enums.ProductStatus;
 import com.realtimechat.product.enums.SaleType;
 
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 @Getter
+@RequiredArgsConstructor
 public class ProductListResponse {
 
-	private Long id;
+	private final Long id;
 
-	private String name;
+	private final String name;
 
-	private Integer price;
+	private final Integer price;
 
-	private Integer stock;
+	private final Integer stock;
 
-	private String imageUrl;
+	private final String imageUrl;
 
-	private ProductStatus status;
+	private final ProductStatus status;
 
-	private SaleType saleType;
+	private final SaleType saleType;
 
-	public ProductListResponse(Long id, String name, Integer price, Integer stock, String imageUrl,
-		ProductStatus status, SaleType saleType) {
-		this.id = id;
-		this.name = name;
-		this.price = price;
-		this.stock = stock;
-		this.imageUrl = imageUrl;
-		this.status = status;
-		this.saleType = saleType;
-	}
 }
