@@ -42,7 +42,6 @@ public class Payment extends BaseEntity {
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
-
 	private PaymentStatus status;
 
 	@Builder
@@ -51,5 +50,19 @@ public class Payment extends BaseEntity {
 		this.paymentId = paymentId;
 		this.amount = amount;
 		this.status = status;
+	}
+
+	public void linkOrder(Order order) {
+		this.order = order;
+	}
+
+	public void markPaid(String paymentId, Integer amount) {
+		this.paymentId = paymentId;
+		this.amount = amount;
+		this.status = PaymentStatus.PAID;
+	}
+
+	public void markCancelled() {
+		this.status = PaymentStatus.CANCELLED;
 	}
 }
