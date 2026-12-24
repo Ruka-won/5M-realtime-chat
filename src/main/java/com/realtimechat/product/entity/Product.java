@@ -69,7 +69,6 @@ public class Product extends BaseEntity {
 		ProductStatus status,
 		SaleType saleType
 	) {
-
 		this.admin = admin;
 		this.name = name;
 		this.price = price;
@@ -81,7 +80,6 @@ public class Product extends BaseEntity {
 	}
 
 	public void update(
-
 		String name,
 		Integer price,
 		Integer stock,
@@ -89,9 +87,7 @@ public class Product extends BaseEntity {
 		String imageUrl,
 		ProductStatus status,
 		SaleType saleType
-
 	) {
-
 		this.name = name;
 		this.price = price;
 		this.stock = stock;
@@ -99,5 +95,13 @@ public class Product extends BaseEntity {
 		this.imageUrl = imageUrl;
 		this.status = status;
 		this.saleType = saleType;
+	}
+
+	public void decreaseStock(Integer quantity) {
+		this.stock -= quantity;
+
+		if (this.stock == 0) {
+			this.status = ProductStatus.SOLDOUT;
+		}
 	}
 }
