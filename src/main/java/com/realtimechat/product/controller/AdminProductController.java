@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.realtimechat.common.response.ApiResponse;
@@ -38,17 +39,18 @@ public class AdminProductController {
 		@Valid @RequestBody ProductCreateRequest request
 	) {
 		// 1. 상품 생성
-		ProductCreateResponse response = productService.create(request);
+		ProductCreateResponse response = productService.createProducts(request);
 		// 2. 응답 반환
 		return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created(response));
 	}
 
 	@GetMapping
 	public ResponseEntity<ApiResponse<PageResponse<ProductListResponse>>> getProducts(
+		@RequestParam(required = false) String keyword,
 		@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
 	) {
 		// 1. 상품 목록 조회
-		PageResponse<ProductListResponse> response = productService.getProducts(pageable);
+		PageResponse<ProductListResponse> response = productService.getProducts(keyword,pageable);
 		// 2. 응답 반환
 		return ResponseEntity.ok(ApiResponse.ok(response));
 	}

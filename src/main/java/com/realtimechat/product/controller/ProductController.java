@@ -25,13 +25,13 @@ public class ProductController {
 
 	private final ProductService productService;
 
-	@GetMapping()
-	public ResponseEntity<PageResponse<ProductDetailResponse>> getProducts(
+	@GetMapping
+	public ResponseEntity<ApiResponse<PageResponse<ProductListResponse>>> getProducts(
 		@RequestParam(required = false) String keyword,
 		@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
 	) {
 		// 1. 상품 목록 조회 (keyword가 있으면 상품명 검색)
-		PageResponse<ProductDetailResponse> response = productService.getProducts(keyword, pageable);
+		PageResponse<ProductListResponse> response = productService.getProducts(keyword, pageable);
 
 		// 2. 응답 반환
 		return ResponseEntity.ok(ApiResponse.ok(response));

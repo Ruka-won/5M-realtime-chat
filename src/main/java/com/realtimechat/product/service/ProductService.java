@@ -68,7 +68,7 @@ public class ProductService {
 	}
 
 	@Transactional
-	public PageResponse<ProductDetailResponse> getProducts(String keyword, Pageable pageable) {
+	public PageResponse<ProductListResponse> getProducts(String keyword, Pageable pageable) {
 
 		Page<Product> productPage;
 
