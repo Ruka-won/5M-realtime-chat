@@ -9,10 +9,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class CartItemResponse {
 
-	private Long cartItemId;
-	private Long productId;
-	private String name;
-	private Integer price;
-	private Integer quantity;
-	private ProductStatus status;
+	private final Long cartItemId;
+	private final Long productId;
+	private final String name;
+	private final Integer price;
+	private final Integer quantity;
+	private final ProductStatus status;
 }
