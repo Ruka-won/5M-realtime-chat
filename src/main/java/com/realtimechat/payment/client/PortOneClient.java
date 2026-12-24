@@ -1,5 +1,6 @@
 package com.realtimechat.payment.client;
 
+import java.time.Duration;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -7,6 +8,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -28,8 +30,14 @@ public class PortOneClient {
 	) {
 		this.apiSecret = apiSecret;
 		this.objectMapper = objectMapper;
+
+		SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+		requestFactory.setConnectTimeout(Duration.ofSeconds(3));
+		requestFactory.setReadTimeout(Duration.ofSeconds(5));
+
 		this.restClient = RestClient.builder()
 			.baseUrl(baseUrl)
+			.requestFactory(requestFactory)
 			.defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
 			.build();
 	}
