@@ -3,8 +3,10 @@ package com.realtimechat.cart.dto.response;
 import com.realtimechat.product.enums.ProductStatus;
 
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 @Getter
+@RequiredArgsConstructor
 public class CartItemResponse {
 
 	private Long cartItemId;
@@ -13,20 +15,4 @@ public class CartItemResponse {
 	private Integer price;
 	private Integer quantity;
 	private ProductStatus status;
-
-	public CartItemResponse(
-		Long cartItemId,
-		Long productId,
-		String name,
-		Integer price,
-		Integer quantity,
-		ProductStatus status
-	) {
-		this.cartItemId = cartItemId;
-		this.productId = productId;
-		this.name = name;
-		this.price = price;
-		this.quantity = quantity;
-		this.status = status;
-	}
 }

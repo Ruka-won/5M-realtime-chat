@@ -1,8 +1,10 @@
 package com.realtimechat.product.dto.response;
 
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 @Getter
+@RequiredArgsConstructor
 public class ProductCreateResponse {
 
 	private final Long id;
@@ -11,9 +13,4 @@ public class ProductCreateResponse {
 
 	private final Integer price;
 
-	public ProductCreateResponse(Long id, String name, Integer price){
-		this.id = id;
-		this.name = name;
-		this.price =price;
-	}
 }
