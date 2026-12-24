@@ -30,9 +30,6 @@ public class Order extends BaseEntity {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@Column(nullable = false, unique = true, length = 30)
-	private String orderNumber;
-
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "user_id")
 	private User user;
@@ -48,8 +45,7 @@ public class Order extends BaseEntity {
 	private String shippingAddress;
 
 	@Builder
-	private Order(String orderNumber, User user, OrderStatus status, Integer totalAmount, String shippingAddress) {
-		this.orderNumber = orderNumber;
+	private Order(User user, OrderStatus status, Integer totalAmount, String shippingAddress) {
 		this.user = user;
 		this.status = status;
 		this.totalAmount = totalAmount;
