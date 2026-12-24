@@ -18,6 +18,7 @@ public enum ErrorCode {
 	// 인증 + 인가
 	LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "A001", "이메일 또는 비밀번호가 올바르지 않습니다."),
 	UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "A002", "로그인이 필요합니다."),
+	FORBIDDEN(HttpStatus.FORBIDDEN, "A003", "접근 권한이 없습니다."),
 
 	// 사용자
 	DUPLICATE_EMAIL(HttpStatus.CONFLICT, "U001", "이미 가입된 이메일입니다."),
