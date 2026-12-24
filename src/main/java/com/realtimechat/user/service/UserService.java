@@ -1,7 +1,12 @@
 package com.realtimechat.user.service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,9 +17,11 @@ import com.realtimechat.admin.enums.AdminStatus;
 import com.realtimechat.admin.repository.AdminRepository;
 import com.realtimechat.common.exception.BusinessException;
 import com.realtimechat.common.exception.ErrorCode;
+import com.realtimechat.common.response.PageResponse;
 import com.realtimechat.common.security.JwtUtil;
 import com.realtimechat.user.dto.request.UserLoginRequest;
 import com.realtimechat.user.dto.request.UserSignupRequest;
+import com.realtimechat.user.dto.response.UserListResponse;
 import com.realtimechat.user.dto.response.UserLoginResponse;
 import com.realtimechat.user.dto.response.UserSignupResponse;
 import com.realtimechat.user.entity.User;
@@ -116,5 +123,65 @@ public class UserService {
 
 		// 로그인 응답 DTO 반환
 		return new UserLoginResponse(accessToken, isAdmin, role.name());
+	}
+
+	/**
+	 * 검색 조건과 페이징 정보를 이용하여 회원 목록을 조회합니다.
+	 * @param keyword 이름 또는 이메일 검색어
+	 * @param pageable 페이징 정보
+	 * @return 회원 목록과 페이징 정보를 담은 응답 DTO
+	 */
+	public PageResponse<UserListResponse> findUserList(String keyword, Pageable pageable) {
+
+		// 검색어 유무에 따라 회원 목록 조회
+		Page<User> userPage;
+		if (keyword == null || keyword.isEmpty()) {
+			userPage = userRepository.findAllByDeletedAtIsNull(pageable);
+		} else {
+			userPage = userRepository.findAllByDeletedAtIsNullAndNameContainingOrDeletedAtIsNullAndEmailContaining(
+				keyword, keyword, pageable
+			);
+		}
+
+		// 회원 응답 DTO를 담을 리스트 생성
+		List<UserListResponse> userList = new ArrayList<>();
+
+		for (User user : userPage.getContent()) {
+
+			// 회원번호로 삭제되지 않은 관리자 정보 조회
+			Optional<Admin> optionalAdmin = adminRepository.findByUserIdAndDeletedAtIsNull(user.getId());
+
+			// 일반 회원을 기준으로 관리자 정보 및 권한 초기화
+			Long adminId = null;
+			AdminStatus adminStatus = null;
+			AdminRole role = AdminRole.USER;
+
+			// 관리자 정보가 존재하면 실제 관리자 정보로 변경
+			if (optionalAdmin.isPresent()) {
+				Admin admin = optionalAdmin.get();
+				adminId = admin.getId();
+				adminStatus = admin.getStatus();
+				role = admin.getRole();
+			}
+
+			// 회원 정보와 관리자 정보를 담은 응답 DTO 생성
+			UserListResponse response = new UserListResponse(
+				user.getId(),
+				user.getName(),
+				user.getEmail(),
+				adminId,
+				adminStatus,
+				role
+			);
+
+			// 생성한 응답 DTO를 리스트에 추가
+			userList.add(response);
+		}
+
+		// 회원 응답 목록과 페이징 정보를 결합
+		Page<UserListResponse> userListPage = new PageImpl<>(userList, pageable, userPage.getTotalElements());
+
+		// 공통 페이지 응답 DTO 반환
+		return PageResponse.from(userListPage);
 	}
 }
