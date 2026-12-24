@@ -22,8 +22,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/carts")
 @RequiredArgsConstructor
+@RequestMapping("/carts")
 public class CartController {
 
 	private final CartService cartService;
@@ -33,8 +33,10 @@ public class CartController {
 		@AuthenticationPrincipal Long userId,
 		@Valid @RequestBody CartItemCreateRequest request
 	) {
+		// 서비스 호출로 장바구니에 상품 담기
 		CartItemCreateResponse response = cartService.createCartItem(userId, request);
 
+		// 공통 응답 DTO 반환
 		return ResponseEntity.status(HttpStatus.CREATED)
 			.body(ApiResponse.created(response));
 	}
@@ -44,8 +46,10 @@ public class CartController {
 		@AuthenticationPrincipal Long userId,
 		@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable
 	) {
+		// 서비스 호출로 내 장바구니 조회
 		CartResponse response = cartService.getCart(userId, pageable);
 
+		// 공통 응답 DTO 반환
 		return ResponseEntity.ok(ApiResponse.ok(response));
 	}
 }
