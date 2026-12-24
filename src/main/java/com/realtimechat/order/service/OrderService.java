@@ -3,7 +3,6 @@ package com.realtimechat.order.service;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,7 +45,7 @@ public class OrderService {
 	@Transactional
 	public OrderCreateResponse createOrder(Long userId, OrderCreateRequest request) {
 
-		// 1. 로그인한 회원 조회
+		// 로그인한 회원 조회
 		if (userId == null) {
 			throw new BusinessException(ErrorCode.UNAUTHORIZED);
 		}
@@ -111,7 +110,7 @@ public class OrderService {
 			cartItem.softDelete();
 		}
 
-		// 주문 ID, 상태, 총 금액을 담은 응답 DTO 반환
+		// 주문 ID, 총 금액, 상태를 담은 응답 DTO 반환
 		return new OrderCreateResponse(
 			order.getId(),
 			order.getTotalAmount(),
@@ -121,7 +120,7 @@ public class OrderService {
 
 	public PageResponse<OrderListResponse> getOrders(Long userId, Pageable pageable) {
 
-		// 1. 로그인한 회원 조회
+		// 로그인한 회원 조회
 		if (userId == null) {
 			throw new BusinessException(ErrorCode.UNAUTHORIZED);
 		}
@@ -129,34 +128,24 @@ public class OrderService {
 		userRepository.findByIdAndDeletedAtIsNull(userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
 
-		// 2. 내 주문만 페이지 조회
+		// 내 주문만 페이지 조회
 		Page<Order> orderPage = orderRepository
 			.findAllByUserIdAndDeletedAtIsNull(userId, pageable);
 
-		// 3. 응답 DTO 변환
-		List<OrderListResponse> orderList = orderPage.stream()
-			.map(order -> new OrderListResponse(
-				order.getId(),
-				order.getStatus(),
-				order.getCreatedAt()
-			))
-			.toList();
+		// 주문 목록을 응답 DTO 페이지로 변환
+		Page<OrderListResponse> orderListPage = orderPage.map(order -> new OrderListResponse(
+			order.getId(),
+			order.getStatus(),
+			order.getCreatedAt()
+		));
 
-		// 4. 페이지 정보와 함께 PageResponse 조립
-		Page<OrderListResponse> orderListPage = new PageImpl<>(
-			orderList,
-			pageable,
-			orderPage.getTotalElements()
-		);
-
-		// 5. 결과 반환
+		// 공통 페이지 응답 DTO 반환
 		return PageResponse.from(orderListPage);
 	}
 
-
 	public OrderDetailResponse getOrderDetail(Long userId, Long orderId) {
 
-		// 1. 로그인한 회원 조회
+		// 로그인한 회원 조회
 		if (userId == null) {
 			throw new BusinessException(ErrorCode.UNAUTHORIZED);
 		}
@@ -164,15 +153,15 @@ public class OrderService {
 		userRepository.findByIdAndDeletedAtIsNull(userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
 
-		// 2. 내 주문 단건 조회
+		// 내 주문 단건 조회
 		Order order = orderRepository.findByIdAndUserIdAndDeletedAtIsNull(orderId, userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
 
-		// 3. 주문 항목 조회
+		// 주문 항목 조회
 		List<OrderItem> orderItems = orderItemRepository
 			.findAllByOrderIdAndDeletedAtIsNullOrderByIdAsc(order.getId());
 
-		// 4. 주문 항목 응답 DTO 변환
+		// 주문 항목을 응답 DTO 목록으로 변환
 		List<OrderItemResponse> itemList = orderItems.stream()
 			.map(orderItem -> new OrderItemResponse(
 				orderItem.getId(),
@@ -183,7 +172,7 @@ public class OrderService {
 			))
 			.toList();
 
-		// 5. 결과 반환
+		// 주문 정보와 주문 항목을 담은 응답 DTO 반환
 		return new OrderDetailResponse(
 			order.getId(),
 			order.getStatus(),
