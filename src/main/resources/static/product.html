@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>상품 상세 | 과일상점</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main>
+    <div id="product" class="two" hidden>
+      <div id="photo"></div>
+      <div class="stack">
+        <div id="badges"></div>
+        <h1 id="name"></h1>
+        <p id="description" class="description"></p>
+        <div id="price" class="big-price"></div>
+        <div id="stock" class="message"></div>
+        <form id="cart-form" class="stack">
+          <div class="quantity">
+            <button type="button" id="minus" class="button white" aria-label="수량 빼기">−</button>
+            <input type="number" id="quantity" value="1" min="1" required aria-label="수량">
+            <button type="button" id="plus" class="button white" aria-label="수량 더하기">+</button>
+          </div>
+          <button id="add-cart" class="button">장바구니 담기</button>
+        </form>
+      </div>
+    </div>
+    <p id="message" class="message" role="status"></p>
+  </main>
+  <script src="/js/common.js"></script>
+  <script src="/js/product.js"></script>
+</body>
+</html>
