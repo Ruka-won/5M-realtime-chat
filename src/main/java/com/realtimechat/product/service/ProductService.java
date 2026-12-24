@@ -15,8 +15,8 @@ import com.realtimechat.product.dto.request.ProductCreateRequest;
 import com.realtimechat.product.dto.request.ProductUpdateRequest;
 import com.realtimechat.product.dto.response.ProductCreateResponse;
 import com.realtimechat.product.dto.response.ProductDetailResponse;
-import com.realtimechat.product.dto.response.ProductUpdateResponse;
 import com.realtimechat.product.dto.response.ProductListResponse;
+import com.realtimechat.product.dto.response.ProductUpdateResponse;
 import com.realtimechat.product.entity.Product;
 import com.realtimechat.product.entity.SearchHistory;
 import com.realtimechat.product.enums.ProductStatus;
@@ -150,7 +150,7 @@ public class ProductService {
 			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
 
 		// 2. 응답 DTO 변환
-		ProductDetailResponse response = new ProductDetailResponse(
+		return new ProductDetailResponse(
 			product.getId(),
 			product.getName(),
 			product.getPrice(),
@@ -160,9 +160,5 @@ public class ProductService {
 			product.getStatus(),
 			product.getSaleType()
 		);
-
-		// 3. 결과 반환
-		return response;
 	}
 }
-

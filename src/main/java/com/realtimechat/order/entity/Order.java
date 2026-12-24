@@ -55,4 +55,29 @@ public class Order extends BaseEntity {
 		this.totalAmount = totalAmount;
 		this.shippingAddress = shippingAddress;
 	}
+
+	public boolean isOwnedBy(Long userId) {
+		return this.user != null && userId != null && userId.equals(this.user.getId());
+	}
+
+	public void markPaid() {
+		if (this.status != OrderStatus.PENDING) {
+			throw new IllegalStateException("결제 대기 상태만 결제 완료로 전환할 수 있습니다.");
+		}
+		this.status = OrderStatus.PAID;
+	}
+
+	public void cancelPending() {
+		if (this.status != OrderStatus.PENDING) {
+			throw new IllegalStateException("결제 대기 상태만 취소할 수 있습니다.");
+		}
+		this.status = OrderStatus.CANCELLED;
+	}
+
+	public void markRefunded() {
+		if (this.status != OrderStatus.PAID) {
+			throw new IllegalStateException("결제 완료 상태만 환불 처리할 수 있습니다.");
+		}
+		this.status = OrderStatus.REFUNDED;
+	}
 }
