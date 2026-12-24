@@ -21,4 +21,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
 	// 탈퇴하지 않은 회원을 이름 또는 이메일로 검색
 	Page<User> findAllByDeletedAtIsNullAndNameContainingOrDeletedAtIsNullAndEmailContaining(
 		String name, String email, Pageable pageable);
+	Optional<User> findByIdAndDeletedAtIsNull(Long id);
 }
