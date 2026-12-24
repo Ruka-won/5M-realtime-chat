@@ -11,5 +11,4 @@ public class CartResponse {
 
 	private final Long cartId;
 	private final PageResponse<CartItemResponse> items;
-
 }

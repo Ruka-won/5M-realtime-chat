@@ -13,15 +13,9 @@ import lombok.RequiredArgsConstructor;
 public class OrderDetailResponse {
 
 	private final Long orderId;
-
 	private final OrderStatus status;
-
 	private final Integer totalAmount;
-
 	private final String shippingAddress;
-
 	private final LocalDateTime createdAt;
-
 	private final List<OrderItemResponse> items;
-
 }

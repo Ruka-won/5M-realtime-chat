@@ -1,9 +1,6 @@
 package com.realtimechat.product.service;
 
-import java.util.List;
-
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,8 +16,6 @@ import com.realtimechat.product.dto.response.ProductListResponse;
 import com.realtimechat.product.dto.response.ProductUpdateResponse;
 import com.realtimechat.product.entity.Product;
 import com.realtimechat.product.entity.SearchHistory;
-import com.realtimechat.product.enums.ProductStatus;
-import com.realtimechat.product.enums.SaleType;
 import com.realtimechat.product.repository.ProductRepository;
 import com.realtimechat.product.repository.SearchHistoryRepository;
 
@@ -35,36 +30,28 @@ public class ProductService {
 	private final SearchHistoryRepository searchHistoryRepository;
 
 	@Transactional
-	public ProductCreateResponse createProducts(ProductCreateRequest request) {
+	public ProductCreateResponse createProduct(ProductCreateRequest request) {
 
-		// 1. 요청 데이터 꺼내기
-		String name = request.getName();
-		Integer price = request.getPrice();
-		Integer stock = request.getStock();
-		String description = request.getDescription();
-		String imageUrl = request.getImageUrl();
-		ProductStatus status = request.getStatus();
-		SaleType saleType = request.getSaleType();
-
-		// 2. 상품 엔티티 생성
+		// 상품 객체 생성
 		Product product = Product.builder()
-			.name(name)
-			.price(price)
-			.stock(stock)
-			.description(description)
-			.imageUrl(imageUrl)
-			.status(status)
-			.saleType(saleType)
+			.name(request.getName())
+			.price(request.getPrice())
+			.stock(request.getStock())
+			.description(request.getDescription())
+			.imageUrl(request.getImageUrl())
+			.status(request.getStatus())
+			.saleType(request.getSaleType())
 			.build();
 
-		// 3. 저장
+		// 상품 정보를 DB에 저장하고 저장된 상품 객체 반환받기
 		Product savedProduct = productRepository.save(product);
 
-		// 4. 결과 반환
+		// 생성한 상품 정보를 담은 응답 DTO 반환
 		return new ProductCreateResponse(
 			savedProduct.getId(),
 			savedProduct.getName(),
-			savedProduct.getPrice());
+			savedProduct.getPrice()
+		);
 	}
 
 	@Transactional
@@ -72,84 +59,69 @@ public class ProductService {
 
 		Page<Product> productPage;
 
-		// 1. keyword가 없거나 빈칸이면 삭제되지 않은 상품 페이지 조회
+		// 검색어 유무에 따라 삭제되지 않은 상품 목록 조회
 		if (keyword == null || keyword.isBlank()) {
 			productPage = productRepository.findAllByDeletedAtIsNull(pageable);
 		} else {
-			// 1-1 앞 뒤 공백 제거
+
+			// 검색어 앞뒤 공백 제거
 			String trimmedKeyword = keyword.strip();
 
-			// 1-2 검색 기록 저장(인기 검색어 집계용)
+			// 인기 검색어 집계를 위해 검색 기록 저장
 			// TODO: 로그인 연동 후 검색한 회원(user) 저장
 			SearchHistory searchHistory = SearchHistory.builder()
 				.keyword(trimmedKeyword)
 				.build();
 			searchHistoryRepository.save(searchHistory);
 
-			// 1-3 상품명에 keyword가 포함된 상품 페이지 조회
+			// 상품명에 검색어가 포함된 상품 목록 조회
 			productPage = productRepository.findAllByNameContainingAndDeletedAtIsNull(trimmedKeyword, pageable);
 		}
 
-		// 2. 응답 DTO 변환
-		List<ProductListResponse> productList = productPage.stream()
-			.map(product -> new ProductListResponse(
-				product.getId(),
-				product.getName(),
-				product.getPrice(),
-				product.getStock(),
-				product.getImageUrl(),
-				product.getStatus(),
-				product.getSaleType()
-			))
-			.toList();
+		// 상품 목록을 응답 DTO 페이지로 변환
+		Page<ProductListResponse> productListPage = productPage.map(product -> new ProductListResponse(
+			product.getId(),
+			product.getName(),
+			product.getPrice(),
+			product.getStock(),
+			product.getImageUrl(),
+			product.getStatus(),
+			product.getSaleType()
+		));
 
-		// 3. 페이지 정보와 함께 PageResponse 조립
-		Page<ProductListResponse> productListPage = new PageImpl<>(
-			productList,
-			pageable,
-			productPage.getTotalElements()
-		);
-
-		// 4. 결과 반환
+		// 공통 페이지 응답 DTO 반환
 		return PageResponse.from(productListPage);
 	}
 
 	@Transactional
 	public ProductUpdateResponse updateProduct(Long productId, ProductUpdateRequest request) {
-		// 1. 상품 조회
+
+		// 상품번호로 삭제되지 않은 상품 조회
 		Product product = productRepository.findByIdAndDeletedAtIsNull(productId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
 
-		// 2. 요청 데이터 꺼내기
-		String name = request.getName();
-		Integer price = request.getPrice();
-		Integer stock = request.getStock();
-		String description = request.getDescription();
-		String imageUrl = request.getImageUrl();
-		ProductStatus status = request.getStatus();
-		SaleType saleType = request.getSaleType();
-
-		// 3. 상품 수정
+		// 요청 정보로 상품 정보 수정
 		product.update(
-			name,
-			price,
-			stock,
-			description,
-			imageUrl,
-			status,
-			saleType
+			request.getName(),
+			request.getPrice(),
+			request.getStock(),
+			request.getDescription(),
+			request.getImageUrl(),
+			request.getStatus(),
+			request.getSaleType()
 		);
 
-		// 4. 결과 반환
+		// 수정한 상품번호를 담은 응답 DTO 반환
 		return new ProductUpdateResponse(product.getId());
 	}
 
 	public ProductDetailResponse getProductDetail(Long productId) {
-		// 1. 단건 상품 조회
+
+		// 상품번호로 삭제되지 않은 상품 조회
 		Product product = productRepository.findByIdAndDeletedAtIsNull(productId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
 
-		// 2. 응답 DTO 변환
+		// 상품 정보를 담은 응답 DTO 반환
 		return new ProductDetailResponse(
 			product.getId(),
 			product.getName(),

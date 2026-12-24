@@ -42,7 +42,8 @@ public enum ErrorCode {
 	DUPLICATE_ADMIN_REQUEST(HttpStatus.CONFLICT, "M001", "이미 관리자 권한을 요청한 회원입니다."),
 	ADMIN_REQUEST_NOT_FOUND(HttpStatus.NOT_FOUND, "M002", "관리자 권한 요청을 찾을 수 없습니다."),
 	ADMIN_REQUEST_ALREADY_PROCESSED(HttpStatus.CONFLICT, "M003", "이미 처리된 관리자 권한 요청입니다."),
-	INVALID_ADMIN_STATUS(HttpStatus.BAD_REQUEST, "M004", "승인(APPROVED) 또는 거부(REJECTED)만 선택할 수 있습니다.");
+	INVALID_ADMIN_STATUS(HttpStatus.BAD_REQUEST, "M004", "승인(APPROVED) 또는 거부(REJECTED)만 선택할 수 있습니다."),
+	REJECT_REASON_REQUIRED(HttpStatus.BAD_REQUEST, "M005", "거부 사유를 입력해 주세요.");
 
 	private final HttpStatus status;
 	private final String code;
