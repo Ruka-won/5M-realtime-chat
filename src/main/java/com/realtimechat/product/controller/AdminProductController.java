@@ -5,6 +5,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -68,6 +69,16 @@ public class AdminProductController {
 
 		// 공통 응답 DTO 반환
 		return ResponseEntity.ok(ApiResponse.ok(response));
+	}
+
+	@DeleteMapping("/{productId}")
+	public ResponseEntity<Void> deleteProduct(
+		@PathVariable("productId") Long productId
+	) {
+		// 1. 상품 삭제
+		productService.deleteProduct(productId);
+		// 2. 응답 반환
+		return ResponseEntity.noContent().build();
 	}
 
 	@GetMapping("/{productId}")

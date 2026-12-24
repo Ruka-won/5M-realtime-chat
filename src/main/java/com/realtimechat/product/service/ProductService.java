@@ -115,6 +115,16 @@ public class ProductService {
 		return new ProductUpdateResponse(product.getId());
 	}
 
+	@Transactional
+	public void deleteProduct(Long productId) {
+		// 1. 상품 조회
+		Product product = productRepository.findByIdAndDeletedAtIsNull(productId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
+
+		// 2. 상품 삭제
+		product.softDelete();
+	}
+
 	public ProductDetailResponse getProductDetail(Long productId) {
 
 		// 상품번호로 삭제되지 않은 상품 조회
