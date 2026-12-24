@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>과일상점</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main>
+    <h1>상품 목록</h1>
+    <div class="toolbar">
+      <form action="/search.html" class="search-form">
+        <input type="search" name="keyword" placeholder="과일 이름을 검색하세요" aria-label="상품 검색" required>
+        <button class="button">검색</button>
+      </form>
+      <div class="chips">
+        <button type="button" class="chip" data-sort="id,desc" aria-pressed="true">최신순</button>
+        <button type="button" class="chip" data-sort="price,asc" aria-pressed="false">낮은 가격순</button>
+        <button type="button" class="chip" data-sort="price,desc" aria-pressed="false">높은 가격순</button>
+      </div>
+    </div>
+    <p id="message" class="message" role="status"></p>
+    <div id="products" class="grid"></div>
+    <nav id="pagination" class="pagination" aria-label="페이지"></nav>
+  </main>
+  <script src="/js/common.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>
