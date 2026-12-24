@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class CartResponse {
 
-	private Long cartId;
-	private PageResponse<CartItemResponse> items;
+	private final Long cartId;
+	private final PageResponse<CartItemResponse> items;
 
 }
