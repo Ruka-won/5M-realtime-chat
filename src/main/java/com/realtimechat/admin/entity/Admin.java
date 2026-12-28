@@ -79,4 +79,15 @@ public class Admin extends BaseEntity {
 	public void reRequest() {
 		this.status = AdminStatus.PENDING;
 	}
+
+	/**
+	 * 관리자 권한을 해제합니다. 상태는 RELEASED, 역할은 USER가 되고 소프트 삭제됩니다.
+	 * 해제된 회원은 다시 관리자 권한을 요청할 수 없습니다.
+	 */
+	public void release() {
+		this.status = AdminStatus.RELEASED;
+		this.role = AdminRole.USER;
+		softDelete();
+	}
+
 }
