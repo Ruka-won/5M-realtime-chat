@@ -42,3 +42,5 @@ application-local.yml
 ### k6 ###
 /order-concurrency.js
 /summary.json
+/order-load.js
+/product-load.js

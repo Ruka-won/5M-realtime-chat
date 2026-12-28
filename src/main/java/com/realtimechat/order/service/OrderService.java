@@ -1,5 +1,7 @@
 package com.realtimechat.order.service;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -10,6 +12,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.realtimechat.admin.entity.Admin;
+import com.realtimechat.admin.enums.AdminRole;
+import com.realtimechat.admin.enums.AdminStatus;
+import com.realtimechat.admin.repository.AdminRepository;
 import com.realtimechat.cart.entity.Cart;
 import com.realtimechat.cart.entity.CartItem;
 import com.realtimechat.cart.repository.CartItemRepository;
@@ -18,10 +24,14 @@ import com.realtimechat.common.exception.BusinessException;
 import com.realtimechat.common.exception.ErrorCode;
 import com.realtimechat.common.response.PageResponse;
 import com.realtimechat.order.dto.request.OrderCreateRequest;
+import com.realtimechat.order.dto.request.OrderStatusUpdateRequest;
+import com.realtimechat.order.dto.response.AdminOrderListResponse;
+import com.realtimechat.order.dto.response.AdminOrderPageResponse;
 import com.realtimechat.order.dto.response.OrderCreateResponse;
 import com.realtimechat.order.dto.response.OrderDetailResponse;
 import com.realtimechat.order.dto.response.OrderItemResponse;
 import com.realtimechat.order.dto.response.OrderListResponse;
+import com.realtimechat.order.dto.response.OrderStatusUpdateResponse;
 import com.realtimechat.order.entity.Order;
 import com.realtimechat.order.entity.OrderItem;
 import com.realtimechat.order.enums.OrderStatus;
@@ -46,6 +56,7 @@ public class OrderService {
 	private final CartItemRepository cartItemRepository;
 	private final UserRepository userRepository;
 	private final ProductRepository productRepository;
+	private final AdminRepository adminRepository;
 
 	@Transactional
 	public OrderCreateResponse createOrder(Long userId, OrderCreateRequest request) {
@@ -109,6 +120,12 @@ public class OrderService {
 			.build();
 
 		Order order = orderRepository.save(newOrder);
+
+		// 주문 ID로 주문번호 생성
+		String orderNumber = "ORD-"
+			+ LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"))
+			+ "-" + String.format("%04d", order.getId());
+		order.updateOrderNumber(orderNumber);
 
 		// 재고 차감, 주문 항목 저장, 장바구니 항목 삭제
 		for (CartItem cartItem : cartItems) {
@@ -196,5 +213,86 @@ public class OrderService {
 			order.getCreatedAt(),
 			itemList
 		);
+	}
+
+	public AdminOrderPageResponse getAdminOrders(
+		Long userId,
+		String keyword,
+		OrderStatus status,
+		Pageable pageable
+	) {
+		// 로그인한 회원으로 관리자 조회
+		Admin admin = adminRepository.findByUserIdAndDeletedAtIsNull(userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.FORBIDDEN));
+
+		// 승인된 관리자나 최고 관리자만 가능
+		if (admin.getStatus() != AdminStatus.APPROVED
+			|| (admin.getRole() != AdminRole.ADMIN && admin.getRole() != AdminRole.SUPER_ADMIN)) {
+			throw new BusinessException(ErrorCode.FORBIDDEN);
+		}
+
+		// 검색어 앞뒤 공백 제거
+		String trimmedKeyword = keyword == null || keyword.isBlank() ? null : keyword.strip();
+
+		// 이메일이나 주문번호, 상태로 전체 주문 목록 조회
+		Page<Order> orderPage = orderRepository.findAdminOrders(trimmedKeyword, status, pageable);
+
+		// 주문 목록을 응답 DTO 목록으로 변환
+		List<AdminOrderListResponse> content = orderPage.getContent().stream()
+			.map(order -> new AdminOrderListResponse(
+				order.getId(),
+				order.getOrderNumber(),
+				order.getUser() == null ? null : order.getUser().getEmail(),
+				order.getStatus(),
+				order.getTotalAmount()
+			))
+			.toList();
+
+		// 명세의 페이지 모양으로 응답 DTO 반환
+		return new AdminOrderPageResponse(
+			content,
+			orderPage.getNumber(),
+			orderPage.getSize(),
+			orderPage.getTotalElements(),
+			orderPage.getTotalPages()
+		);
+	}
+
+	@Transactional
+	public OrderStatusUpdateResponse updateOrderStatus(
+		Long userId,
+		Long orderId,
+		OrderStatusUpdateRequest request
+	) {
+		// 로그인한 회원으로 관리자 조회
+		Admin admin = adminRepository.findByUserIdAndDeletedAtIsNull(userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.FORBIDDEN));
+
+		// 승인된 관리자나 최고 관리자만 가능
+		if (admin.getStatus() != AdminStatus.APPROVED
+			|| (admin.getRole() != AdminRole.ADMIN && admin.getRole() != AdminRole.SUPER_ADMIN)) {
+			throw new BusinessException(ErrorCode.FORBIDDEN);
+		}
+
+		// 주문 ID로 삭제되지 않은 주문 조회
+		Order order = orderRepository.findByIdAndDeletedAtIsNull(orderId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
+
+		// 주문 상태 정의에 있는 전이만 변경 가능
+		if (order.getStatus() == OrderStatus.PENDING
+			&& request.getStatus() == OrderStatus.PAID) {
+			order.markPaid();
+		} else if (order.getStatus() == OrderStatus.PENDING
+			&& request.getStatus() == OrderStatus.CANCELLED) {
+			order.cancelPending();
+		} else if (order.getStatus() == OrderStatus.PAID
+			&& request.getStatus() == OrderStatus.REFUNDED) {
+			order.markRefunded();
+		} else {
+			throw new BusinessException(ErrorCode.INVALID_INPUT);
+		}
+
+		// 변경한 주문 ID와 상태를 담은 응답 DTO 반환
+		return new OrderStatusUpdateResponse(order.getId(), order.getStatus());
 	}
 }

@@ -1,12 +1,12 @@
 package com.realtimechat.order.enums;
 
 public enum OrderStatus {
-	/** 결제대기 */
+	/** 주문 대기 */
 	PENDING,
-	/** 주문완료 */
+	/** 결제 완료 */
 	PAID,
-	/** 주문실패 */
+	/** 주문 실패 */
 	CANCELLED,
-	/** 환불완료 */
+	/** 환불 완료 */
 	REFUNDED
 }
