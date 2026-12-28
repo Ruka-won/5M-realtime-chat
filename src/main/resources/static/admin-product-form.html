@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>상품 등록 | 과일상점</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main>
+    <h1 id="title">상품 등록</h1>
+    <form id="product-form" class="two">
+      <div class="stack">
+        <label>상품명 (무게 포함)<input name="name" maxlength="100" placeholder="사과 1kg" required></label>
+        <label>설명<textarea name="description" rows="5" required></textarea></label>
+        <div class="pair">
+          <label>가격 (원)<input type="number" name="price" min="0" required></label>
+          <label>재고<input type="number" name="stock" min="0" required></label>
+          <label>판매 상태
+            <select name="status">
+              <option value="ON_SALE">판매중</option>
+              <option value="PENDING">판매 대기</option>
+              <option value="SOLDOUT">품절</option>
+            </select>
+          </label>
+          <label>특가 구분
+            <select name="saleType">
+              <option value="NORMAL">일반</option>
+              <option value="SPECIAL">특가</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="stack">
+        <div id="preview"></div>
+        <label>사진 주소 (S3 객체 URL)<input type="url" name="imageUrl" maxlength="500" placeholder="https://"></label>
+        <p id="message" class="message" role="status"></p>
+        <button id="submit" class="button">등록하기</button>
+      </div>
+    </form>
+  </main>
+  <script src="/js/common.js"></script>
+  <script src="/js/admin-product-form.js"></script>
+</body>
+</html>

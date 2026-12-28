@@ -1,0 +1,105 @@
+/* 공통 색상: 와이어프레임의 파랑(주요 버튼), 노랑(보조 버튼), 회색(카드) */
+:root {
+  --blue: #2f66d0;
+  --blue-light: #edf2fd;
+  --blue-line: #a9c1f0;
+  --yellow: #fff0a5;
+  --yellow-line: #dcb42c;
+  --red: #c62828;
+  --gray: #f3f5f7;
+  --line: #d3d8de;
+  --text: #1f2329;
+  --sub: #5c6670;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--text); background: #fff; }
+a { color: inherit; text-decoration: none; }
+h1 { margin: 0; font-size: 24px; }
+h2 { margin: 0; font-size: 18px; }
+[hidden] { display: none !important; }
+
+/* 상단 메뉴 */
+.header { border-bottom: 1px solid var(--line); background: #fafbfc; }
+.header-inner { max-width: 1100px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; }
+.logo { font-size: 20px; font-weight: 700; }
+.menu { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; font-size: 15px; }
+.menu a:hover { color: var(--blue); }
+.link-button { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+
+main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; display: flex; flex-direction: column; gap: 24px; }
+
+/* 입력 칸과 버튼 */
+input, select, textarea { width: 100%; font: inherit; color: inherit; padding: 11px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+textarea { resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--sub); }
+label input, label select, label textarea { font-size: 16px; color: var(--text); }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border: 1px solid var(--blue); border-radius: 6px; background: var(--blue); color: #fff; font: inherit; font-weight: 500; cursor: pointer; }
+.button.yellow { background: var(--yellow); border-color: var(--yellow-line); color: var(--text); }
+.button.white { background: #fff; border-color: var(--line); color: var(--text); }
+.button.small { min-height: 36px; padding: 0 14px; font-size: 14px; }
+.button:disabled { background: var(--gray); border-color: var(--line); color: var(--sub); cursor: not-allowed; }
+
+.message { min-height: 20px; margin: 0; font-size: 14px; color: var(--sub); white-space: pre-line; }
+.message.error { color: var(--red); }
+.message.success { color: #1b7a3d; }
+
+/* 검색 줄과 정렬 버튼 */
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.search-form { display: flex; gap: 10px; }
+.toolbar .search-form { flex: 1 1 320px; }
+.search-form .button { flex: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 38px; padding: 0 16px; border: 1px solid var(--line); border-radius: 20px; background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+.chip[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-light); color: var(--blue); font-weight: 700; }
+
+/* 상품 목록 */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
+.card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--blue-line); border-radius: 8px; background: var(--blue-light); }
+.card:hover { border-color: var(--blue); }
+.card-name { font-weight: 500; overflow-wrap: anywhere; }
+.price { font-size: 18px; font-weight: 700; }
+.photo { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 6px; background: #fff; color: var(--sub); font-size: 14px; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fff; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; }
+.badge { padding: 2px 8px; border-radius: 4px; background: #fff; border: 1px solid var(--line); font-size: 12px; }
+.badge.special { background: var(--yellow); border-color: var(--yellow-line); }
+.badge.soldout { color: var(--red); border-color: var(--red); }
+
+.pagination { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.pagination button { min-width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font: inherit; cursor: pointer; }
+.pagination button[aria-current="page"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.pagination button:disabled { color: #a8b0b8; cursor: default; }
+
+/* 왼쪽 큰 영역 + 오른쪽 영역 (상세, 장바구니, 상품 등록) */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+.two.cart { grid-template-columns: 1fr 300px; }
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.big-price { font-size: 28px; font-weight: 700; }
+.description { margin: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.6; color: var(--sub); }
+.quantity { display: flex; gap: 8px; }
+.quantity input { width: 80px; text-align: center; }
+.quantity .button { width: 46px; padding: 0; }
+.panel { padding: 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--gray); }
+
+/* 한 줄짜리 목록 (장바구니, 상품 관리) */
+.row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--gray); }
+.row-main { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+.row-sub { margin-top: 4px; font-size: 14px; color: var(--sub); }
+
+/* 로그인, 회원가입 */
+.narrow { width: 100%; max-width: 380px; margin: 40px auto; }
+.medium { width: 100%; max-width: 720px; margin: 20px auto; }
+.underline { text-decoration: underline; }
+
+/* 검색 화면 */
+.search-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.popular { margin: 0; padding-left: 24px; line-height: 2; }
+
+@media (max-width: 720px) {
+  .two, .two.cart, .search-panel { grid-template-columns: 1fr; gap: 20px; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+}
+@media (max-width: 420px) { .pair { grid-template-columns: 1fr; } }
