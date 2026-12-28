@@ -24,7 +24,7 @@ async function loadProduct() {
     }
     document.querySelector('#product').hidden = false;
   } catch (e) {
-    showMessage(e.message, 'error');
+    showError(e);
   }
 }
 
@@ -41,7 +41,7 @@ document.querySelector('#cart-form').addEventListener('submit', async (event) =>
     await api('/carts/items', 'POST', { productId, quantity: Number(quantityInput.value) });
     showMessage('장바구니에 담았습니다.', 'success');
   } catch (e) {
-    showMessage(e.message, 'error');
+    showError(e);
   }
 });
 

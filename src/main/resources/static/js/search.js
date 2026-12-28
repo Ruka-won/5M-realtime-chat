@@ -1,8 +1,10 @@
-// 검색: 상품 검색 (GET /products?keyword=), 인기 검색어 (GET /search/popular)
+// 검색: 상품 검색 (GET /products?keyword=), 인기 검색어 (GET /search/popular),
+// 내 검색 기록 (GET, DELETE /search/histories)
 
 const keyword = (new URLSearchParams(location.search).get('keyword') || '').trim();
 
-// ==== 최근 검색어: 서버가 아니라 이 브라우저에만 저장한다 ====
+// ==== 최근 검색어 ====
+// 로그인했고 서버에 기록 API가 있으면 서버 기록을, 아니면 이 브라우저에 저장한 기록을 쓴다
 
 function getRecentKeywords() {
   return JSON.parse(localStorage.getItem('recentKeywords') || '[]');
@@ -12,29 +14,43 @@ function saveRecentKeywords(keywords) {
   localStorage.setItem('recentKeywords', JSON.stringify(keywords.slice(0, 10)));
 }
 
-function renderRecentKeywords() {
+async function renderRecentKeywords() {
+  let histories = getRecentKeywords().map((word) => ({ keyword: word }));
+  if (getLoginUser()) {
+    histories = await api('/search/histories?size=10').catch(() => histories);
+  }
+
   const box = document.querySelector('#recent');
-  const keywords = getRecentKeywords();
   box.replaceChildren();
-  if (!keywords.length) {
+  if (!histories.length) {
     box.append(element('span', 'message', '최근 검색어가 없습니다.'));
     return;
   }
-  keywords.forEach((word) => {
+  histories.forEach((history) => {
     const chip = element('span', 'chip');
     chip.style.cssText = 'display:inline-flex;align-items:center;gap:8px';
-    const link = element('a', '', word);
-    link.href = `/search.html?keyword=${encodeURIComponent(word)}`;
+    const link = element('a', '', history.keyword);
+    link.href = `/search.html?keyword=${encodeURIComponent(history.keyword)}`;
     const remove = element('button', 'link-button', '×');
     remove.type = 'button';
-    remove.setAttribute('aria-label', `${word} 삭제`);
-    remove.addEventListener('click', () => {
-      saveRecentKeywords(getRecentKeywords().filter((other) => other !== word));
-      renderRecentKeywords();
-    });
+    remove.setAttribute('aria-label', `${history.keyword} 삭제`);
+    remove.addEventListener('click', () => deleteHistory(history));
     chip.append(link, remove);
     box.append(chip);
   });
+}
+
+async function deleteHistory(history) {
+  try {
+    if (history.historyId) {
+      await api(`/search/histories/${history.historyId}`, 'DELETE');
+    } else {
+      saveRecentKeywords(getRecentKeywords().filter((word) => word !== history.keyword));
+    }
+    await renderRecentKeywords();
+  } catch (e) {
+    showError(e);
+  }
 }
 
 // ==== 인기 검색어 ====
@@ -68,7 +84,7 @@ async function loadResults(pageNumber) {
       ? `'${keyword}' 검색 결과 ${page.totalElements}건`
       : `'${keyword}'에 대한 결과가 없습니다.`);
   } catch (e) {
-    showMessage(e.message, 'error');
+    showError(e);
   }
 }
 

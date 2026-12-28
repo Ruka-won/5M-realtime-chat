@@ -14,7 +14,7 @@ async function loadProducts(pageNumber) {
     renderPagination(page, loadProducts);
     showMessage(page.content.length ? '' : '등록된 상품이 없습니다.');
   } catch (e) {
-    showMessage(e.message, 'error');
+    showError(e);
   }
 }
 
