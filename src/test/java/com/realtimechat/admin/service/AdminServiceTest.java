@@ -214,4 +214,88 @@ class AdminServiceTest {
 		assertThat(response.getAdminId()).isEqualTo(5L);
 		assertThat(admin.getRejectReason()).isNull();
 	}
+
+	@Test
+	@DisplayName("관리자 권한이 해제된 회원이 다시 요청하면 M008")
+	void createAdmin_released() {
+		User user = createUser();
+		Admin admin = createAdmin(user, AdminStatus.PENDING);
+		admin.approve();
+		admin.release();
+		given(userRepository.findByIdAndDeletedAtIsNull(1L)).willReturn(Optional.of(user));
+		given(adminRepository.findByUserId(1L)).willReturn(Optional.of(admin));
+
+		assertThatThrownBy(() -> adminService.createAdmin(1L))
+			.isInstanceOf(BusinessException.class)
+			.extracting("errorCode")
+			.isEqualTo(ErrorCode.RELEASED_ADMIN_REQUEST);
+	}
+
+	@Test
+	@DisplayName("RELEASED로 바꾸라는 요청이면 M004")
+	void updateAdminStatus_releasedStatus() {
+		given(adminRepository.findByUserIdAndDeletedAtIsNull(2L))
+			.willReturn(Optional.of(createAdmin(createUser(), AdminStatus.PENDING)));
+		AdminStatusUpdateRequest request = createRequest(AdminStatus.RELEASED, null);
+
+		assertThatThrownBy(() -> adminService.updateAdminStatus(1L, 2L, request))
+			.isInstanceOf(BusinessException.class)
+			.extracting("errorCode")
+			.isEqualTo(ErrorCode.INVALID_ADMIN_STATUS);
+	}
+
+	// ===== 관리자 해제 =====
+
+	@Test
+	@DisplayName("관리자를 해제하면 RELEASED, USER로 바뀌고 소프트 삭제")
+	void releaseAdmin_success() {
+		Admin admin = createAdmin(createUser(), AdminStatus.PENDING);
+		admin.approve();
+		given(adminRepository.findByUserIdAndDeletedAtIsNull(2L)).willReturn(Optional.of(admin));
+
+		adminService.releaseAdmin(2L);
+
+		assertThat(admin.getStatus()).isEqualTo(AdminStatus.RELEASED);
+		assertThat(admin.getRole()).isEqualTo(AdminRole.USER);
+		assertThat(admin.isDeleted()).isTrue();
+	}
+
+	@Test
+	@DisplayName("관리자 정보가 없거나 이미 해제된 회원이면 M006")
+	void releaseAdmin_notFound() {
+		given(adminRepository.findByUserIdAndDeletedAtIsNull(2L)).willReturn(Optional.empty());
+
+		assertThatThrownBy(() -> adminService.releaseAdmin(2L))
+			.isInstanceOf(BusinessException.class)
+			.extracting("errorCode")
+			.isEqualTo(ErrorCode.NOT_ADMIN);
+	}
+
+	@Test
+	@DisplayName("승인 대기 중인 회원을 해제하면 M006")
+	void releaseAdmin_pending() {
+		given(adminRepository.findByUserIdAndDeletedAtIsNull(2L))
+			.willReturn(Optional.of(createAdmin(createUser(), AdminStatus.PENDING)));
+
+		assertThatThrownBy(() -> adminService.releaseAdmin(2L))
+			.isInstanceOf(BusinessException.class)
+			.extracting("errorCode")
+			.isEqualTo(ErrorCode.NOT_ADMIN);
+	}
+
+	@Test
+	@DisplayName("해제 대상이 최고 관리자면 M007")
+	void releaseAdmin_superAdmin() {
+		Admin superAdmin = Admin.builder()
+			.user(createUser())
+			.status(AdminStatus.APPROVED)
+			.role(AdminRole.SUPER_ADMIN)
+			.build();
+		given(adminRepository.findByUserIdAndDeletedAtIsNull(1L)).willReturn(Optional.of(superAdmin));
+
+		assertThatThrownBy(() -> adminService.releaseAdmin(1L))
+			.isInstanceOf(BusinessException.class)
+			.extracting("errorCode")
+			.isEqualTo(ErrorCode.CANNOT_RELEASE_SUPER_ADMIN);
+	}
 }

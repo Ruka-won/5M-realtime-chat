@@ -107,7 +107,7 @@ public class OrderService {
 				.quantity(cartItem.getQuantity())
 				.build();
 			orderItemRepository.save(newOrderItem);
-			cartItem.softDelete();
+			cartItemRepository.delete(cartItem);
 		}
 
 		// 주문 ID, 총 금액, 상태를 담은 응답 DTO 반환
