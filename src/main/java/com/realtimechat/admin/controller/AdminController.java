@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.realtimechat.admin.dto.request.AdminStatusUpdateRequest;
@@ -25,7 +24,6 @@ import lombok.RequiredArgsConstructor;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/admin")
 public class AdminController {
 
 	private final AdminService adminService;
@@ -37,7 +35,7 @@ public class AdminController {
 	 * @param userId 로그인한 회원 ID (토큰에서 꺼냄)
 	 * @return 201과 요청한 회원 ID, 승인 상태, 현재 권한
 	 */
-	@PostMapping("/users/me/admin")
+	@PostMapping("/users/me/admin-request")
 	public ResponseEntity<ApiResponse<AdminCreateResponse>> createAdmin(@AuthenticationPrincipal Long userId) {
 		AdminCreateResponse response = adminService.createAdmin(userId);
 		return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created(response));
@@ -51,7 +49,7 @@ public class AdminController {
 	 * @param request 바꿀 상태 (APPROVED 또는 REJECTED)와 거부 사유 (거부할 때 필수)
 	 * @return 200 OK와 승인 또는 거부 결과
 	 */
-	@PatchMapping("/users/{userId}/admin-status")
+	@PatchMapping("/admin/users/{userId}/admin-status")
 	public ResponseEntity<ApiResponse<AdminStatusUpdateResponse>> updateAdminStatus(
 		@AuthenticationPrincipal Long approverId,
 		@PathVariable Long userId,

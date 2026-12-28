@@ -5,6 +5,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.realtimechat.admin.entity.Admin;
+import com.realtimechat.admin.enums.AdminRole;
+import com.realtimechat.admin.enums.AdminStatus;
+import com.realtimechat.admin.repository.AdminRepository;
 import com.realtimechat.common.exception.BusinessException;
 import com.realtimechat.common.exception.ErrorCode;
 import com.realtimechat.common.response.PageResponse;
@@ -28,11 +32,24 @@ public class ProductService {
 
 	private final ProductRepository productRepository;
 	private final SearchHistoryRepository searchHistoryRepository;
+	private final AdminRepository adminRepository;
 
 	@Transactional
-	public ProductCreateResponse createProduct(ProductCreateRequest request) {
+	public ProductCreateResponse createProduct(Long userId, ProductCreateRequest request) {
+
+		// 로그인한 회원으로 관리자 조회
+		Admin admin = adminRepository.findByUserIdAndDeletedAtIsNull(userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.FORBIDDEN));
+
+		// 승인된 관리자나 최고 관리자만 가능
+		if (admin.getStatus() != AdminStatus.APPROVED
+			|| (admin.getRole() != AdminRole.ADMIN && admin.getRole() != AdminRole.SUPER_ADMIN)) {
+			throw new BusinessException(ErrorCode.FORBIDDEN);
+		}
+
 		// 상품 객체 생성
 		Product product = Product.builder()
+			.admin(admin)
 			.name(request.getName())
 			.price(request.getPrice())
 			.stock(request.getStock())
@@ -91,7 +108,18 @@ public class ProductService {
 	}
 
 	@Transactional
-	public ProductUpdateResponse updateProduct(Long productId, ProductUpdateRequest request) {
+	public ProductUpdateResponse updateProduct(Long userId, Long productId, ProductUpdateRequest request) {
+
+		// 로그인한 회원으로 관리자 조회
+		Admin admin = adminRepository.findByUserIdAndDeletedAtIsNull(userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.FORBIDDEN));
+
+		// 승인된 관리자나 최고 관리자만 가능
+		if (admin.getStatus() != AdminStatus.APPROVED
+			|| (admin.getRole() != AdminRole.ADMIN && admin.getRole() != AdminRole.SUPER_ADMIN)) {
+			throw new BusinessException(ErrorCode.FORBIDDEN);
+		}
+
 		// 상품번호로 삭제되지 않은 상품 조회
 		Product product = productRepository.findByIdAndDeletedAtIsNull(productId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
@@ -109,6 +137,27 @@ public class ProductService {
 
 		// 수정한 상품번호를 담은 응답 DTO 반환
 		return new ProductUpdateResponse(product.getId());
+	}
+
+	@Transactional
+	public void deleteProduct(Long userId, Long productId) {
+
+		// 로그인한 회원으로 관리자 조회
+		Admin admin = adminRepository.findByUserIdAndDeletedAtIsNull(userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.FORBIDDEN));
+
+		// 승인된 관리자나 최고 관리자만 가능
+		if (admin.getStatus() != AdminStatus.APPROVED
+			|| (admin.getRole() != AdminRole.ADMIN && admin.getRole() != AdminRole.SUPER_ADMIN)) {
+			throw new BusinessException(ErrorCode.FORBIDDEN);
+		}
+
+		// 상품번호로 삭제되지 않은 상품 조회
+		Product product = productRepository.findByIdAndDeletedAtIsNull(productId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
+
+		// 상품 삭제
+		product.softDelete();
 	}
 
 	public ProductDetailResponse getProductDetail(Long productId) {

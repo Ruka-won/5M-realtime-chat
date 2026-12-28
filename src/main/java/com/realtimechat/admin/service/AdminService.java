@@ -105,7 +105,7 @@ public class AdminService {
 			throw new BusinessException(ErrorCode.UNAUTHORIZED);
 		}
 
-		// TODO 403 에러 코드 머지 후 approverId가 승인된 최고 관리자(SUPER_ADMIN)인지 확인
+		// 최고 관리자(SUPER_ADMIN) 확인은 SecurityConfig에서 처리
 
 		// 2. 대상 회원의 괸리자 권한 요청 찾기 (해제된 요청 제외)
 		Admin admin = adminRepository.findByUserIdAndDeletedAtIsNull(userId)

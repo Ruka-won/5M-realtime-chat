@@ -5,6 +5,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,10 +38,11 @@ public class AdminProductController {
 
 	@PostMapping
 	public ResponseEntity<ApiResponse<ProductCreateResponse>> createProduct(
+		@AuthenticationPrincipal Long userId,
 		@Valid @RequestBody ProductCreateRequest request
 	) {
 		// 서비스 호출로 상품 생성
-		ProductCreateResponse response = productService.createProduct(request);
+		ProductCreateResponse response = productService.createProduct(userId, request);
 
 		// 공통 응답 DTO 반환
 		return ResponseEntity.status(HttpStatus.CREATED)
@@ -60,14 +63,26 @@ public class AdminProductController {
 
 	@PatchMapping("/{productId}")
 	public ResponseEntity<ApiResponse<ProductUpdateResponse>> updateProduct(
+		@AuthenticationPrincipal Long userId,
 		@PathVariable("productId") Long productId,
 		@Valid @RequestBody ProductUpdateRequest request
 	) {
 		// 서비스 호출로 상품 수정
-		ProductUpdateResponse response = productService.updateProduct(productId, request);
+		ProductUpdateResponse response = productService.updateProduct(userId, productId, request);
 
 		// 공통 응답 DTO 반환
 		return ResponseEntity.ok(ApiResponse.ok(response));
+	}
+
+	@DeleteMapping("/{productId}")
+	public ResponseEntity<Void> deleteProduct(
+		@AuthenticationPrincipal Long userId,
+		@PathVariable("productId") Long productId
+	) {
+		// 서비스 호출로 상품 삭제
+		productService.deleteProduct(userId, productId);
+		// 응답 반환
+		return ResponseEntity.noContent().build();
 	}
 
 	@GetMapping("/{productId}")
