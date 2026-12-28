@@ -1,6 +1,9 @@
 package com.realtimechat.order.service;
 
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +29,7 @@ import com.realtimechat.order.repository.OrderItemRepository;
 import com.realtimechat.order.repository.OrderRepository;
 import com.realtimechat.product.entity.Product;
 import com.realtimechat.product.enums.ProductStatus;
+import com.realtimechat.product.repository.ProductRepository;
 import com.realtimechat.user.entity.User;
 import com.realtimechat.user.repository.UserRepository;
 
@@ -41,6 +45,7 @@ public class OrderService {
 	private final CartRepository cartRepository;
 	private final CartItemRepository cartItemRepository;
 	private final UserRepository userRepository;
+	private final ProductRepository productRepository;
 
 	@Transactional
 	public OrderCreateResponse createOrder(Long userId, OrderCreateRequest request) {
@@ -64,11 +69,21 @@ public class OrderService {
 			throw new BusinessException(ErrorCode.CART_EMPTY);
 		}
 
+		// 상품 ID 순서로 행을 잠굼(동시 주문의 데드락 방지)
+		cartItems.sort(Comparator.comparing(cartItem -> cartItem.getProduct().getId()));
+
+		Map<Long, Product> lockedProducts = new HashMap<>();
+		for (CartItem cartItem : cartItems) {
+			Product product = productRepository.findByIdForUpdate(cartItem.getProduct().getId())
+				.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
+			lockedProducts.put(product.getId(), product);
+		}
+
 		// 주문 가능한 상품인지 확인하고 총 주문 금액 계산
 		int totalAmount = 0;
 
 		for (CartItem cartItem : cartItems) {
-			Product product = cartItem.getProduct();
+			Product product = lockedProducts.get(cartItem.getProduct().getId());
 
 			if (product.isDeleted()) {
 				throw new BusinessException(ErrorCode.PRODUCT_NOT_FOUND);
@@ -97,7 +112,7 @@ public class OrderService {
 
 		// 재고 차감, 주문 항목 저장, 장바구니 항목 삭제
 		for (CartItem cartItem : cartItems) {
-			Product product = cartItem.getProduct();
+			Product product = lockedProducts.get(cartItem.getProduct().getId());
 			product.decreaseStock(cartItem.getQuantity());
 			OrderItem newOrderItem = OrderItem.builder()
 				.order(order)

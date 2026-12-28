@@ -38,3 +38,7 @@ out/
 
 application-local.yml
 .env
+
+### k6 ###
+/order-concurrency.js
+/summary.json
