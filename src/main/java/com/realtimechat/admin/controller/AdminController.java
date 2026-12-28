@@ -3,6 +3,7 @@ package com.realtimechat.admin.controller;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -60,5 +61,17 @@ public class AdminController {
 		String message = response.getStatus() == AdminStatus.APPROVED
 			? "권한이 승인되었습니다." : "권한 요청이 거부되었습니다.";
 		return ResponseEntity.ok(ApiResponse.ok(message, response));
+	}
+
+	/**
+	 * 최고 관리자가 승인된 관리자의 권한을 해제합니다.
+	 *
+	 * @param userId 권한을 해제할 관리자의 회원 ID
+	 * @return 200과 해제 완료 메시지
+	 */
+	@DeleteMapping("/admin/users/{userId}/admin")
+	public ResponseEntity<ApiResponse<Void>> releaseAdmin(@PathVariable Long userId) {
+		adminService.releaseAdmin(userId);
+		return ResponseEntity.ok(ApiResponse.okMessage("관리자 권한이 해제되었습니다."));
 	}
 }
