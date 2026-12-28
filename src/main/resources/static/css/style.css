@@ -38,6 +38,7 @@ label input, label select, label textarea { font-size: 16px; color: var(--text);
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border: 1px solid var(--blue); border-radius: 6px; background: var(--blue); color: #fff; font: inherit; font-weight: 500; cursor: pointer; }
 .button.yellow { background: var(--yellow); border-color: var(--yellow-line); color: var(--text); }
 .button.white { background: #fff; border-color: var(--line); color: var(--text); }
+.button.red { background: #fde4e4; border-color: var(--red); color: var(--red); }
 .button.small { min-height: 36px; padding: 0 14px; font-size: 14px; }
 .button:disabled { background: var(--gray); border-color: var(--line); color: var(--sub); cursor: not-allowed; }
 
@@ -82,6 +83,7 @@ label input, label select, label textarea { font-size: 16px; color: var(--text);
 .quantity { display: flex; gap: 8px; }
 .quantity input { width: 80px; text-align: center; }
 .quantity .button { width: 46px; padding: 0; }
+.quantity-number { align-self: center; min-width: 40px; text-align: center; }
 .panel { padding: 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--gray); }
 
 /* 한 줄짜리 목록 (장바구니, 상품 관리) */
@@ -98,8 +100,42 @@ label input, label select, label textarea { font-size: 16px; color: var(--text);
 .search-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 .popular { margin: 0; padding-left: 24px; line-height: 2; }
 
+/* 검색 조건 선택 칸 */
+.selects { display: flex; flex-wrap: wrap; gap: 10px; }
+.selects select { width: auto; }
+.toolbar label { flex: 1 1 160px; }
+.toolbar label ~ .button { align-self: flex-end; }
+
+/* 관리자 메뉴 */
+.subnav { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1100px; margin: 0 auto; padding: 16px 20px 0; }
+.subnav a { padding: 8px 14px; border: 1px solid var(--line); border-radius: 20px; font-size: 14px; }
+.subnav a[aria-current="page"] { border-color: var(--blue); background: var(--blue-light); color: var(--blue); font-weight: 700; }
+
+/* 대시보드: 왼쪽 숫자 카드 + 오른쪽 날짜별 매출 그래프 */
+.dashboard { display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: start; }
+.stat { background: var(--blue-light); border-color: var(--blue-line); }
+.bar-row { display: grid; grid-template-columns: 90px 1fr 110px; gap: 10px; align-items: center; font-size: 14px; }
+.bar { height: 18px; border-radius: 0 4px 4px 0; background: var(--blue); }
+.bar-row .value { text-align: right; font-weight: 700; }
+
+/* 메인 아래 바로 가기, 화면 제목 줄, 선택 창 */
+.quick-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.title-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.title-row h1 { overflow-wrap: anywhere; min-width: 0; }
+.dialog { width: min(360px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); }
+.dialog::backdrop { background: rgb(0 0 0 / 40%); }
+
+/* 채팅 */
+.chat { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 720px; }
+.chat-log { display: flex; flex-direction: column; gap: 14px; height: 55vh; padding: 16px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--gray); }
+.chat-log > .button { flex: none; align-self: center; }
+.bubble { align-self: flex-start; max-width: 80%; padding: 10px 14px; border: 1px solid var(--blue-line); border-radius: 8px; background: var(--blue-light); overflow-wrap: anywhere; white-space: pre-wrap; }
+.bubble.mine { align-self: flex-end; background: var(--yellow); border-color: var(--yellow-line); }
+
 @media (max-width: 720px) {
-  .two, .two.cart, .search-panel { grid-template-columns: 1fr; gap: 20px; }
+  .two, .two.cart, .search-panel, .dashboard { grid-template-columns: 1fr; gap: 20px; }
   .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .quick-menu .button { padding: 0 6px; font-size: 14px; }
+  .bar-row { grid-template-columns: 80px 1fr 90px; font-size: 13px; }
 }
 @media (max-width: 420px) { .pair { grid-template-columns: 1fr; } }

@@ -13,6 +13,13 @@
       <h1>상품 관리</h1>
       <a class="button" href="/admin-product-form.html">상품 등록</a>
     </div>
+    <form id="filter" class="toolbar">
+      <div class="search-form">
+        <input type="search" name="keyword" placeholder="상품명" aria-label="상품 검색">
+        <button class="button">검색</button>
+      </div>
+      <div class="selects"><select name="status" aria-label="판매 상태"><option value="">상태 전체</option><option value="ON_SALE">판매중</option><option value="PENDING">판매 대기</option><option value="SOLDOUT">품절</option></select></div>
+    </form>
     <p id="message" class="message" role="status"></p>
     <div id="products" class="stack"></div>
     <nav id="pagination" class="pagination" aria-label="페이지"></nav>
