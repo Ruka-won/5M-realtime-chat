@@ -32,6 +32,7 @@ public enum ErrorCode {
 	// 장바구니
 	CART_NOT_FOUND(HttpStatus.NOT_FOUND, "C001", "장바구니를 찾을 수 없습니다."),
 	CART_EMPTY(HttpStatus.CONFLICT, "C002", "장바구니가 비어 있습니다."),
+	CART_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "C003", "장바구니 상품을 찾을 수 없습니다."),
 
 	// 주문
 	ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "O001", "주문을 찾을 수 없습니다."),

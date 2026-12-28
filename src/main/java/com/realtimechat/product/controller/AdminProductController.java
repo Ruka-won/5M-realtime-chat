@@ -72,7 +72,6 @@ public class AdminProductController {
 
 	@GetMapping("/{productId}")
 	public ResponseEntity<ApiResponse<ProductDetailResponse>> getProductDetail(@PathVariable("productId") Long productId) {
-
 		// 서비스 호출로 상품 단건 조회
 		ProductDetailResponse response = productService.getProductDetail(productId);
 

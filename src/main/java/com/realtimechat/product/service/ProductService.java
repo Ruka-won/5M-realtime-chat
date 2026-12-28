@@ -31,7 +31,6 @@ public class ProductService {
 
 	@Transactional
 	public ProductCreateResponse createProduct(ProductCreateRequest request) {
-
 		// 상품 객체 생성
 		Product product = Product.builder()
 			.name(request.getName())
@@ -56,14 +55,12 @@ public class ProductService {
 
 	@Transactional
 	public PageResponse<ProductListResponse> getProducts(String keyword, Pageable pageable) {
-
 		Page<Product> productPage;
 
 		// 검색어 유무에 따라 삭제되지 않은 상품 목록 조회
 		if (keyword == null || keyword.isBlank()) {
 			productPage = productRepository.findAllByDeletedAtIsNull(pageable);
 		} else {
-
 			// 검색어 앞뒤 공백 제거
 			String trimmedKeyword = keyword.strip();
 
@@ -95,7 +92,6 @@ public class ProductService {
 
 	@Transactional
 	public ProductUpdateResponse updateProduct(Long productId, ProductUpdateRequest request) {
-
 		// 상품번호로 삭제되지 않은 상품 조회
 		Product product = productRepository.findByIdAndDeletedAtIsNull(productId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
@@ -116,7 +112,6 @@ public class ProductService {
 	}
 
 	public ProductDetailResponse getProductDetail(Long productId) {
-
 		// 상품번호로 삭제되지 않은 상품 조회
 		Product product = productRepository.findByIdAndDeletedAtIsNull(productId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
