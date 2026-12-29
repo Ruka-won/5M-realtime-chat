@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -37,6 +38,9 @@ import com.realtimechat.order.entity.OrderItem;
 import com.realtimechat.order.enums.OrderStatus;
 import com.realtimechat.order.repository.OrderItemRepository;
 import com.realtimechat.order.repository.OrderRepository;
+import com.realtimechat.payment.entity.Payment;
+import com.realtimechat.payment.enums.PaymentStatus;
+import com.realtimechat.payment.repository.PaymentRepository;
 import com.realtimechat.product.entity.Product;
 import com.realtimechat.product.enums.ProductStatus;
 import com.realtimechat.product.repository.ProductRepository;
@@ -57,6 +61,7 @@ public class OrderService {
 	private final UserRepository userRepository;
 	private final ProductRepository productRepository;
 	private final AdminRepository adminRepository;
+	private final PaymentRepository paymentRepository;
 
 	@Transactional
 	public OrderCreateResponse createOrder(Long userId, OrderCreateRequest request) {
@@ -123,9 +128,18 @@ public class OrderService {
 
 		// 주문 ID로 주문번호 생성
 		String orderNumber = "ORD-"
-			+ LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"))
-			+ "-" + String.format("%04d", order.getId());
+			+ LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE)
+			+ "-" + String.format("%06d", order.getId());
 		order.updateOrderNumber(orderNumber);
+
+		// 결제 대기 상태로 결제 생성
+		Payment payment = Payment.builder()
+			.order(order)
+			.paymentId(UUID.randomUUID().toString())
+			.amount(totalAmount)
+			.status(PaymentStatus.READY)
+			.build();
+		paymentRepository.save(payment);
 
 		// 재고 차감, 주문 항목 저장, 장바구니 항목 삭제
 		for (CartItem cartItem : cartItems) {
@@ -139,14 +153,15 @@ public class OrderService {
 				.quantity(cartItem.getQuantity())
 				.build();
 			orderItemRepository.save(newOrderItem);
-			cartItem.softDelete();
+			cartItemRepository.delete(cartItem);
 		}
 
-		// 주문 ID, 총 금액, 상태를 담은 응답 DTO 반환
+		// 주문 ID, 총 금액, 상태, 결제 ID를 담은 응답 DTO 반환
 		return new OrderCreateResponse(
 			order.getId(),
 			order.getTotalAmount(),
-			order.getStatus()
+			order.getStatus(),
+			payment.getPaymentId()
 		);
 	}
 
@@ -248,7 +263,7 @@ public class OrderService {
 			))
 			.toList();
 
-		// 명세의 페이지 모양으로 응답 DTO 반환
+		// 응답 DTO 반환
 		return new AdminOrderPageResponse(
 			content,
 			orderPage.getNumber(),

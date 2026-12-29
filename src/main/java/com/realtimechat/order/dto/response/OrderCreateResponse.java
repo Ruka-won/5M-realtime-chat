@@ -12,4 +12,5 @@ public class OrderCreateResponse {
 	private final Long orderId;
 	private final Integer totalAmount;
 	private final OrderStatus orderStatus;
+	private final String paymentId;
 }
