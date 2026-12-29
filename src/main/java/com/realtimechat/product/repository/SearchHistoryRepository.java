@@ -1,10 +1,13 @@
 package com.realtimechat.product.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.realtimechat.product.entity.SearchHistory;
 
@@ -21,4 +24,36 @@ public interface SearchHistoryRepository extends JpaRepository<SearchHistory, Lo
 		+ "GROUP BY s.keyword "
 		+ "ORDER BY COUNT(s.keyword) DESC, s.keyword ASC")
 	List<String> findPopularKeywords(Pageable pageable);
+
+	/**
+	 * 회원의 특정 검색어 기록을 모두 소프트 삭제합니다. (이미 삭제된 기록 제외)
+	 *
+	 * @param userId 회원 ID
+	 * @param keyword 삭제할 검색어
+	 * @param now 삭제 시간
+	 * @return 삭제 표시한 기록 수
+	 */
+	@Modifying(clearAutomatically = true)
+	@Query("UPDATE SearchHistory s SET s.deletedAt = :now "
+		+ "WHERE s.user.id = :userId AND s.keyword = :keyword AND s.deletedAt IS NULL")
+	int softDeleteByUserIdAndKeyword(
+		@Param("userId") Long userId,
+		@Param("keyword") String keyword,
+		@Param("now") LocalDateTime now
+	);
+
+	/**
+	 * 회원의 검색 기록을 모두 소프트 삭제합니다. (이미 삭제된 기록 제외)
+	 *
+	 * @param userId 회원 ID
+	 * @param now 삭제 시간
+	 * @return 삭제 표시한 기록 수
+	 */
+	@Modifying(clearAutomatically = true)
+	@Query("UPDATE SearchHistory s SET s.deletedAt = :now "
+		+ "WHERE s.user.id = :userId AND s.deletedAt IS NULL")
+	int softDeleteAllByUserId(
+		@Param("userId") Long userId,
+		@Param("now") LocalDateTime now
+	);
 }
