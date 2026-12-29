@@ -85,7 +85,7 @@ public class OrderService {
 			throw new BusinessException(ErrorCode.CART_EMPTY);
 		}
 
-		// 상품 ID 순서로 행을 잠굼(동시 주문의 데드락 방지)
+		// 상품 ID 순서로 행을 잠금(동시 주문의 데드락 방지)
 		cartItems.sort(Comparator.comparing(cartItem -> cartItem.getProduct().getId()));
 
 		Map<Long, Product> lockedProducts = new HashMap<>();
