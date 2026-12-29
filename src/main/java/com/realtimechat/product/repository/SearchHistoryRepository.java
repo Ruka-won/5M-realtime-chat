@@ -1,5 +1,6 @@
 package com.realtimechat.product.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.domain.Pageable;
@@ -21,4 +22,11 @@ public interface SearchHistoryRepository extends JpaRepository<SearchHistory, Lo
 		+ "GROUP BY s.keyword "
 		+ "ORDER BY COUNT(s.keyword) DESC, s.keyword ASC")
 	List<String> findPopularKeywords(Pageable pageable);
+
+	/**
+	 * 기준 시간보다 오래된 검색 기록을 삭제
+	 * @param cutoff 검색 기록 삭제 기준 시간
+	 * @return 삭제된 검색 기록 건수
+	 */
+	int deleteByCreatedAtBefore(LocalDateTime cutoff);
 }
