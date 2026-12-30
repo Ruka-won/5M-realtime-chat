@@ -8,6 +8,5 @@ import lombok.RequiredArgsConstructor;
 public class CartItemCreateResponse {
 
 	private final Long cartItemId;
-
 	private final Integer quantity;
 }

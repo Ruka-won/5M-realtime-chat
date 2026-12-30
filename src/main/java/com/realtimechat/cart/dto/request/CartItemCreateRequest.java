@@ -17,6 +17,5 @@ public class CartItemCreateRequest {
 	public CartItemCreateRequest(Long productId, Integer quantity) {
 		this.productId = productId;
 		this.quantity = quantity;
-
 	}
 }

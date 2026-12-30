@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>주문서 | 과일상점</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main>
+    <h1>주문서</h1>
+    <p id="message" class="message" role="status"></p>
+    <form id="order-form" class="two cart" hidden>
+      <div class="stack">
+        <h2>주문 상품</h2>
+        <div id="items" class="stack"></div>
+        <label>배송지<input name="shippingAddress" maxlength="255" autocomplete="street-address" placeholder="서울시 마포구 ..." required></label>
+      </div>
+      <aside class="panel stack">
+        <h2>결제할 금액</h2>
+        <div id="total" class="big-price"></div>
+        <button id="submit" class="button">주문하기</button>
+        <a class="button white" href="/cart.html">장바구니로 돌아가기</a>
+      </aside>
+    </form>
+  </main>
+  <script src="/js/common.js"></script>
+  <script src="/js/checkout.js"></script>
+</body>
+</html>

@@ -18,7 +18,7 @@ async function loadProduct() {
   } catch (e) {
     // 기존 값을 못 불러왔는데 저장하면 빈 값으로 덮어쓰게 되므로 막는다
     form.querySelector('#submit').disabled = true;
-    showMessage(e.message, 'error');
+    showError(e);
   }
 }
 
@@ -44,7 +44,7 @@ form.addEventListener('submit', async (event) => {
     }
     location.href = '/admin-products.html';
   } catch (e) {
-    showMessage(e.message, 'error');
+    showError(e);
   }
 });
 
