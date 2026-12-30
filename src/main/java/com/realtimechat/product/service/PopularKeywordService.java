@@ -32,7 +32,11 @@ public class PopularKeywordService {
 	 *
 	 * @return 순위, 검색어 목록
 	 */
-	@Cacheable(cacheNames = "popularKeywords", cacheManager = "localCacheManager")
+	@Cacheable(
+		cacheNames = "popularKeywords",
+		cacheManager = "localCacheManager",
+		sync = true
+	)
 	public List<PopularKeywordResponse> findPopularKeywords() {
 
 		// 1. 첫 번째 페이지(0)에서 10개만 가져오기(횟수 정렬이 끝난 페이지의 첫번 째 페이지의 TOP 10)
