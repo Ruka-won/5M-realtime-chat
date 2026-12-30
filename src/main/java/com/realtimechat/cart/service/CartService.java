@@ -8,8 +8,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.realtimechat.cart.dto.request.CartItemCreateRequest;
+import com.realtimechat.cart.dto.request.CartItemUpdateRequest;
 import com.realtimechat.cart.dto.response.CartItemCreateResponse;
 import com.realtimechat.cart.dto.response.CartItemResponse;
+import com.realtimechat.cart.dto.response.CartItemUpdateResponse;
 import com.realtimechat.cart.dto.response.CartResponse;
 import com.realtimechat.cart.entity.Cart;
 import com.realtimechat.cart.entity.CartItem;
@@ -38,7 +40,6 @@ public class CartService {
 
 	@Transactional
 	public CartItemCreateResponse createCartItem(Long userId, CartItemCreateRequest request) {
-
 		// 로그인한 회원 조회
 		if (userId == null) {
 			throw new BusinessException(ErrorCode.UNAUTHORIZED);
@@ -105,7 +106,6 @@ public class CartService {
 	}
 
 	public CartResponse getCart(Long userId, Pageable pageable) {
-
 		// 로그인한 회원 조회
 		if (userId == null) {
 			throw new BusinessException(ErrorCode.UNAUTHORIZED);
@@ -139,5 +139,61 @@ public class CartService {
 
 		// 장바구니 ID와 항목 페이지를 담은 응답 DTO 반환
 		return new CartResponse(cart.getId(), PageResponse.from(itemResponsePage));
+	}
+
+	@Transactional
+	public CartItemUpdateResponse updateCartItemQuantity(
+		Long userId,
+		Long cartItemId,
+		CartItemUpdateRequest request
+	) {
+		// 로그인한 회원 조회
+		if (userId == null) {
+			throw new BusinessException(ErrorCode.UNAUTHORIZED);
+		}
+
+		userRepository.findByIdAndDeletedAtIsNull(userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
+
+		// 장바구니 항목 조회
+		CartItem cartItem = cartItemRepository.findByIdAndDeletedAtIsNull(cartItemId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.CART_ITEM_NOT_FOUND));
+
+		// 다른 회원의 장바구니 항목인지 확인
+		if (!cartItem.getUser().getId().equals(userId)) {
+			throw new BusinessException(ErrorCode.FORBIDDEN);
+		}
+
+		// 장바구니 상품 수량 변경
+		cartItem.updateQuantity(request.getQuantity());
+
+		// 응답 DTO 반환
+		return new CartItemUpdateResponse(
+			cartItem.getId(),
+			cartItem.getQuantity()
+		);
+	}
+
+	@Transactional
+	public void deleteCartItem(Long userId, Long cartItemId) {
+		// 로그인한 회원 조회
+		if (userId == null) {
+			throw new BusinessException(ErrorCode.UNAUTHORIZED);
+		}
+
+		userRepository.findByIdAndDeletedAtIsNull(userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
+
+		// 장바구니 항목 조회
+		CartItem cartItem = cartItemRepository.findByIdAndDeletedAtIsNull(cartItemId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.CART_ITEM_NOT_FOUND));
+
+		// 다른 회원의 장바구니 항목인지 확인
+		if (!cartItem.getUser().getId().equals(userId)) {
+			throw new BusinessException(ErrorCode.FORBIDDEN);
+		}
+
+		// 장바구니 상품 삭제
+		cartItemRepository.delete(cartItem);
 	}
 }

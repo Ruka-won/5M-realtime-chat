@@ -8,5 +8,4 @@ import lombok.RequiredArgsConstructor;
 public class ProductUpdateResponse {
 
 	private final Long productId;
-
 }

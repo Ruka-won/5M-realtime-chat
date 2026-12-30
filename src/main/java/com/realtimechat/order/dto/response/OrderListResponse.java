@@ -12,9 +12,6 @@ import lombok.RequiredArgsConstructor;
 public class OrderListResponse {
 
 	private final Long orderId;
-
 	private final OrderStatus status;
-
 	private final LocalDateTime createdAt;
-
 }

@@ -56,7 +56,12 @@ public class CartItem extends BaseEntity {
 		this.product = product;
 		this.quantity = quantity;
 	}
+
 	public void addQuantity(Integer quantity) {
 		this.quantity += quantity;
+	}
+
+	public void updateQuantity(Integer quantity) {
+		this.quantity = quantity;
 	}
 }

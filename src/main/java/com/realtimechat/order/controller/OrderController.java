@@ -25,8 +25,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/orders")
 @RequiredArgsConstructor
+@RequestMapping("/orders")
 public class OrderController {
 
 	private final OrderService orderService;
@@ -36,21 +36,23 @@ public class OrderController {
 		@AuthenticationPrincipal Long userId,
 		@Valid @RequestBody OrderCreateRequest request
 	) {
-		// 1. 주문 생성
+		// 서비스 호출로 주문 생성
 		OrderCreateResponse response = orderService.createOrder(userId, request);
 
-		// 2. 응답 반환
-		return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created(response));
+		// 공통 응답 DTO 반환
+		return ResponseEntity.status(HttpStatus.CREATED)
+			.body(ApiResponse.created(response));
 	}
+
 	@GetMapping
 	public ResponseEntity<ApiResponse<PageResponse<OrderListResponse>>> getOrders(
 		@AuthenticationPrincipal Long userId,
 		@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
 	) {
-		// 1. 내 주문 목록 조회
+		// 서비스 호출로 내 주문 목록 조회
 		PageResponse<OrderListResponse> response = orderService.getOrders(userId, pageable);
 
-		// 2. 응답 반환
+		// 공통 응답 DTO 반환
 		return ResponseEntity.ok(ApiResponse.ok(response));
 	}
 
@@ -59,10 +61,10 @@ public class OrderController {
 		@AuthenticationPrincipal Long userId,
 		@PathVariable("orderId") Long orderId
 	) {
-		// 1. 내 주문 단건 조회
+		// 서비스 호출로 내 주문 단건 조회
 		OrderDetailResponse response = orderService.getOrderDetail(userId, orderId);
 
-		// 2. 응답 반환
+		// 공통 응답 DTO 반환
 		return ResponseEntity.ok(ApiResponse.ok(response));
 	}
 }
