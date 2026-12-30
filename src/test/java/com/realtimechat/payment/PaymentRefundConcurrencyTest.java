@@ -72,13 +72,18 @@ class PaymentRefundConcurrencyTest {
 			.orElseGet(() -> {
 				Long userId = txTemplate.execute(status -> {
 					String suffix = UUID.randomUUID().toString().substring(0, 8);
-					// TODO: users 테이블의 NOT NULL 컬럼/기본값에 맞게 컬럼 목록만 조정하세요.
+					String phoneTail = String.format("%08d", Math.abs(System.nanoTime()) % 100_000_000L);
+					String phone = "010" + phoneTail;
+
 					entityManager.createNativeQuery(
-							"INSERT INTO users (email, password, created_at, updated_at) " +
-								"VALUES (:email, :password, NOW(6), NOW(6))"
+							"INSERT INTO users (email, password, name, phone, birth_date, created_at, updated_at) " +
+								"VALUES (:email, :password, :name, :phone, :birthDate, NOW(6), NOW(6))"
 						)
 						.setParameter("email", "conc-test-" + suffix + "@example.com")
 						.setParameter("password", "{noop}test-password-123!")
+						.setParameter("name", "동시성테스터")
+						.setParameter("phone", phone)
+						.setParameter("birthDate", "990101")
 						.executeUpdate();
 
 					return ((Number) entityManager.createNativeQuery("SELECT LAST_INSERT_ID()")
