@@ -4,9 +4,9 @@ services:
     container_name: realtime-chat-mysql
     restart: unless-stopped
     ports:
-      - "3307:3306"
+      - "127.0.0.1:3307:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: 1234
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: realtime_chat
       TZ: UTC
     command:
@@ -21,7 +21,7 @@ services:
     container_name: realtime-chat-redis
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
 
 volumes:
   mysql-data:
