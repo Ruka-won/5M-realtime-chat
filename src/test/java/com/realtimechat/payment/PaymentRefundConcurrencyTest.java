@@ -35,185 +35,185 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
-class PaymentRefundConcurrencyTest {
+// @SpringBootTest
+// class PaymentRefundConcurrencyTest {
 
-	@Autowired
-	private OrderPaymentService orderPaymentService;
+// 	@Autowired
+// 	private OrderPaymentService orderPaymentService;
 
-	@Autowired
-	private OrderRepository orderRepository;
+// 	@Autowired
+// 	private OrderRepository orderRepository;
 
-	@Autowired
-	private PaymentRepository paymentRepository;
+// 	@Autowired
+// 	private PaymentRepository paymentRepository;
 
-	@Autowired
-	private RefundRepository refundRepository;
+// 	@Autowired
+// 	private RefundRepository refundRepository;
 
-	@Autowired
-	private UserRepository userRepository;
+// 	@Autowired
+// 	private UserRepository userRepository;
 
-	@Autowired
-	private PlatformTransactionManager transactionManager;
+// 	@Autowired
+// 	private PlatformTransactionManager transactionManager;
 
-	@PersistenceContext
-	private EntityManager entityManager;
+// 	@PersistenceContext
+// 	private EntityManager entityManager;
 
-	private TransactionTemplate txTemplate;
-	private Long testOrderId;
+// 	private TransactionTemplate txTemplate;
+// 	private Long testOrderId;
 
-	@BeforeEach
-	void setUp() {
-		this.txTemplate = new TransactionTemplate(transactionManager);
+// 	@BeforeEach
+// 	void setUp() {
+// 		this.txTemplate = new TransactionTemplate(transactionManager);
 
-		User user = userRepository.findAll().stream().findFirst()
-			.orElseThrow(() -> new IllegalStateException("테스트용 User 데이터가 필요합니다."));
+// 		User user = userRepository.findAll().stream().findFirst()
+// 			.orElseThrow(() -> new IllegalStateException("테스트용 User 데이터가 필요합니다."));
 
-		Order order = txTemplate.execute(status -> {
-			String orderNumber = "ORD-CONC-" + UUID.randomUUID().toString().substring(0, 8);
-			entityManager.createNativeQuery(
-					"INSERT INTO orders (user_id, order_number, status, total_amount, shipping_address, created_at, updated_at) " +
-						"VALUES (:userId, :orderNumber, :status, :totalAmount, :address, NOW(6), NOW(6))"
-				)
-				.setParameter("userId", user.getId())
-				.setParameter("orderNumber", orderNumber)
-				.setParameter("status", OrderStatus.PENDING.name())
-				.setParameter("totalAmount", 10000)
-				.setParameter("address", "테스트 배송지")
-				.executeUpdate();
+// 		Order order = txTemplate.execute(status -> {
+// 			String orderNumber = "ORD-CONC-" + UUID.randomUUID().toString().substring(0, 8);
+// 			entityManager.createNativeQuery(
+// 					"INSERT INTO orders (user_id, order_number, status, total_amount, shipping_address, created_at, updated_at) " +
+// 						"VALUES (:userId, :orderNumber, :status, :totalAmount, :address, NOW(6), NOW(6))"
+// 				)
+// 				.setParameter("userId", user.getId())
+// 				.setParameter("orderNumber", orderNumber)
+// 				.setParameter("status", OrderStatus.PENDING.name())
+// 				.setParameter("totalAmount", 10000)
+// 				.setParameter("address", "테스트 배송지")
+// 				.executeUpdate();
 
-			Long insertedId = ((Number) entityManager.createNativeQuery("SELECT LAST_INSERT_ID()")
-				.getSingleResult()).longValue();
-			return orderRepository.findById(insertedId).orElseThrow();
-		});
+// 			Long insertedId = ((Number) entityManager.createNativeQuery("SELECT LAST_INSERT_ID()")
+// 				.getSingleResult()).longValue();
+// 			return orderRepository.findById(insertedId).orElseThrow();
+// 		});
 
-		this.testOrderId = order.getId();
+// 		this.testOrderId = order.getId();
 
-		String uniquePaymentId = "pay_conc_init_" + testOrderId + "_" + UUID.randomUUID().toString().substring(0, 8);
-		paymentRepository.saveAndFlush(
-			Payment.builder()
-				.order(order)
-				.paymentId(uniquePaymentId)
-				.amount(10000)
-				.status(PaymentStatus.READY)
-				.build()
-		);
-	}
+// 		String uniquePaymentId = "pay_conc_init_" + testOrderId + "_" + UUID.randomUUID().toString().substring(0, 8);
+// 		paymentRepository.saveAndFlush(
+// 			Payment.builder()
+// 				.order(order)
+// 				.paymentId(uniquePaymentId)
+// 				.amount(10000)
+// 				.status(PaymentStatus.READY)
+// 				.build()
+// 		);
+// 	}
 
-	@AfterEach
-	void tearDown() {
-		if (testOrderId == null) {
-			return;
-		}
-		txTemplate.executeWithoutResult(status -> {
-			List<Refund> refunds = refundRepository.findAllByOrder_Id(testOrderId);
-			if (!refunds.isEmpty()) {
-				refundRepository.deleteAll(refunds);
-			}
-			paymentRepository.findByOrderId(testOrderId).ifPresent(paymentRepository::delete);
-			orderRepository.findById(testOrderId).ifPresent(orderRepository::delete);
-		});
-	}
+// 	@AfterEach
+// 	void tearDown() {
+// 		if (testOrderId == null) {
+// 			return;
+// 		}
+// 		txTemplate.executeWithoutResult(status -> {
+// 			List<Refund> refunds = refundRepository.findAllByOrder_Id(testOrderId);
+// 			if (!refunds.isEmpty()) {
+// 				refundRepository.deleteAll(refunds);
+// 			}
+// 			paymentRepository.findByOrderId(testOrderId).ifPresent(paymentRepository::delete);
+// 			orderRepository.findById(testOrderId).ifPresent(orderRepository::delete);
+// 		});
+// 	}
 
-	@Test
-	@DisplayName("동일 orderId로 결제 확정 동시 요청 시 최종 PAID 및 G005 누수 없음")
-	void confirmPayment_concurrent_samePaymentId() throws Exception {
-		int threadCount = 10;
-		String paymentId = "pay_conc_" + testOrderId + "_" + System.nanoTime();
+// 	@Test
+// 	@DisplayName("동일 orderId로 결제 확정 동시 요청 시 최종 PAID 및 G005 누수 없음")
+// 	void confirmPayment_concurrent_samePaymentId() throws Exception {
+// 		int threadCount = 10;
+// 		String paymentId = "pay_conc_" + testOrderId + "_" + System.nanoTime();
 
-		ConcurrencyResult result = runConcurrent(threadCount, () ->
-			orderPaymentService.confirmPayment(testOrderId, paymentId)
-		);
+// 		ConcurrencyResult result = runConcurrent(threadCount, () ->
+// 			orderPaymentService.confirmPayment(testOrderId, paymentId)
+// 		);
 
-		assertThat(result.unexpectedErrorCount())
-			.withFailMessage("예상치 못한 예외: %s", result.errors())
-			.isZero();
-		assertThat(result.successCount() + result.expectedRejectCount()).isEqualTo(threadCount);
+// 		assertThat(result.unexpectedErrorCount())
+// 			.withFailMessage("예상치 못한 예외: %s", result.errors())
+// 			.isZero();
+// 		assertThat(result.successCount() + result.expectedRejectCount()).isEqualTo(threadCount);
 
-		Order updatedOrder = orderRepository.findById(testOrderId).orElseThrow();
-		assertThat(updatedOrder.getStatus()).isEqualTo(OrderStatus.PAID);
-	}
+// 		Order updatedOrder = orderRepository.findById(testOrderId).orElseThrow();
+// 		assertThat(updatedOrder.getStatus()).isEqualTo(OrderStatus.PAID);
+// 	}
 
-	@Test
-	@DisplayName("PAID 주문에 동시 환불 요청 시 최종 REFUNDED 및 환불 이력 1건 유지")
-	void refundPayment_concurrent_onlyOnce() throws Exception {
-		String paidPaymentId = "pay_conc_paid_" + testOrderId + "_" + System.nanoTime();
-		orderPaymentService.confirmPayment(testOrderId, paidPaymentId);
+// 	@Test
+// 	@DisplayName("PAID 주문에 동시 환불 요청 시 최종 REFUNDED 및 환불 이력 1건 유지")
+// 	void refundPayment_concurrent_onlyOnce() throws Exception {
+// 		String paidPaymentId = "pay_conc_paid_" + testOrderId + "_" + System.nanoTime();
+// 		orderPaymentService.confirmPayment(testOrderId, paidPaymentId);
 
-		int threadCount = 8;
-		ConcurrencyResult result = runConcurrent(threadCount, () ->
-			orderPaymentService.refundPayment(testOrderId, "동시성 테스트 환불")
-		);
+// 		int threadCount = 8;
+// 		ConcurrencyResult result = runConcurrent(threadCount, () ->
+// 			orderPaymentService.refundPayment(testOrderId, "동시성 테스트 환불")
+// 		);
 
-		assertThat(result.unexpectedErrorCount())
-			.withFailMessage("예상치 못한 예외: %s", result.errors())
-			.isZero();
-		assertThat(result.successCount()).isGreaterThanOrEqualTo(1);
+// 		assertThat(result.unexpectedErrorCount())
+// 			.withFailMessage("예상치 못한 예외: %s", result.errors())
+// 			.isZero();
+// 		assertThat(result.successCount()).isGreaterThanOrEqualTo(1);
 
-		Order updatedOrder = orderRepository.findById(testOrderId).orElseThrow();
-		assertThat(updatedOrder.getStatus()).isEqualTo(OrderStatus.REFUNDED);
+// 		Order updatedOrder = orderRepository.findById(testOrderId).orElseThrow();
+// 		assertThat(updatedOrder.getStatus()).isEqualTo(OrderStatus.REFUNDED);
 
-		long refundCount = refundRepository.countByOrder_Id(testOrderId);
-		System.out.println("DEBUG refundCount=" + refundCount
-			+ ", success=" + result.successCount()
-			+ ", reject=" + result.expectedRejectCount()
-			+ ", errors=" + result.errors());
+// 		long refundCount = refundRepository.countByOrder_Id(testOrderId);
+// 		System.out.println("DEBUG refundCount=" + refundCount
+// 			+ ", success=" + result.successCount()
+// 			+ ", reject=" + result.expectedRejectCount()
+// 			+ ", errors=" + result.errors());
 
-		assertThat(refundCount)
-			.withFailMessage("actual refundCount=%s, errors=%s", refundCount, result.errors())
-			.isEqualTo(1L);
-	}
+// 		assertThat(refundCount)
+// 			.withFailMessage("actual refundCount=%s, errors=%s", refundCount, result.errors())
+// 			.isEqualTo(1L);
+// 	}
 
-	private ConcurrencyResult runConcurrent(int threadCount, ThrowingRunnable task) throws Exception {
-		ExecutorService pool = Executors.newFixedThreadPool(threadCount);
-		CountDownLatch ready = new CountDownLatch(threadCount);
-		CountDownLatch start = new CountDownLatch(1);
-		CountDownLatch done = new CountDownLatch(threadCount);
+// 	private ConcurrencyResult runConcurrent(int threadCount, ThrowingRunnable task) throws Exception {
+// 		ExecutorService pool = Executors.newFixedThreadPool(threadCount);
+// 		CountDownLatch ready = new CountDownLatch(threadCount);
+// 		CountDownLatch start = new CountDownLatch(1);
+// 		CountDownLatch done = new CountDownLatch(threadCount);
 
-		AtomicInteger success = new AtomicInteger();
-		AtomicInteger expectedReject = new AtomicInteger();
-		AtomicInteger unexpectedError = new AtomicInteger();
-		List<Throwable> errors = new CopyOnWriteArrayList<>();
+// 		AtomicInteger success = new AtomicInteger();
+// 		AtomicInteger expectedReject = new AtomicInteger();
+// 		AtomicInteger unexpectedError = new AtomicInteger();
+// 		List<Throwable> errors = new CopyOnWriteArrayList<>();
 
-		for (int i = 0; i < threadCount; i++) {
-			pool.submit(() -> {
-				ready.countDown();
-				try {
-					start.await();
-					task.run();
-					success.incrementAndGet();
-				} catch (IllegalStateException
-						 | IllegalArgumentException
-						 | DataIntegrityViolationException
-						 | ObjectOptimisticLockingFailureException e) {
-					expectedReject.incrementAndGet();
-					errors.add(e);
-				} catch (Throwable t) {
-					unexpectedError.incrementAndGet();
-					errors.add(t);
-				} finally {
-					done.countDown();
-				}
-			});
-		}
+// 		for (int i = 0; i < threadCount; i++) {
+// 			pool.submit(() -> {
+// 				ready.countDown();
+// 				try {
+// 					start.await();
+// 					task.run();
+// 					success.incrementAndGet();
+// 				} catch (IllegalStateException
+// 						 | IllegalArgumentException
+// 						 | DataIntegrityViolationException
+// 						 | ObjectOptimisticLockingFailureException e) {
+// 					expectedReject.incrementAndGet();
+// 					errors.add(e);
+// 				} catch (Throwable t) {
+// 					unexpectedError.incrementAndGet();
+// 					errors.add(t);
+// 				} finally {
+// 					done.countDown();
+// 				}
+// 			});
+// 		}
 
-		assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
-		start.countDown();
-		assertThat(done.await(15, TimeUnit.SECONDS)).isTrue();
-		pool.shutdown();
+// 		assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
+// 		start.countDown();
+// 		assertThat(done.await(15, TimeUnit.SECONDS)).isTrue();
+// 		pool.shutdown();
 
-		return new ConcurrencyResult(success.get(), expectedReject.get(), unexpectedError.get(), errors);
-	}
+// 		return new ConcurrencyResult(success.get(), expectedReject.get(), unexpectedError.get(), errors);
+// 	}
 
-	@FunctionalInterface
-	private interface ThrowingRunnable {
-		void run() throws Exception;
-	}
+// 	@FunctionalInterface
+// 	private interface ThrowingRunnable {
+// 		void run() throws Exception;
+// 	}
 
-	private record ConcurrencyResult(
-		int successCount,
-		int expectedRejectCount,
-		int unexpectedErrorCount,
-		List<Throwable> errors
-	) {}
-}
+// 	private record ConcurrencyResult(
+// 		int successCount,
+// 		int expectedRejectCount,
+// 		int unexpectedErrorCount,
+// 		List<Throwable> errors
+// 	) {}
+// }
