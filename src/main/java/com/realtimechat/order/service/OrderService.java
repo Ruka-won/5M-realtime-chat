@@ -2,7 +2,6 @@ package com.realtimechat.order.service;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -85,12 +84,22 @@ public class OrderService {
 			throw new BusinessException(ErrorCode.CART_EMPTY);
 		}
 
+		/*
 		// 상품 ID 순서로 행을 잠금(동시 주문의 데드락 방지)
 		cartItems.sort(Comparator.comparing(cartItem -> cartItem.getProduct().getId()));
 
 		Map<Long, Product> lockedProducts = new HashMap<>();
 		for (CartItem cartItem : cartItems) {
 			Product product = productRepository.findByIdForUpdate(cartItem.getProduct().getId())
+				.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
+			lockedProducts.put(product.getId(), product);
+		}
+		*/
+
+		// 비관적 락 없이 상품 조회(동시성 이슈 재현용)
+		Map<Long, Product> lockedProducts = new HashMap<>();
+		for (CartItem cartItem : cartItems) {
+			Product product = productRepository.findByIdAndDeletedAtIsNull(cartItem.getProduct().getId())
 				.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
 			lockedProducts.put(product.getId(), product);
 		}
