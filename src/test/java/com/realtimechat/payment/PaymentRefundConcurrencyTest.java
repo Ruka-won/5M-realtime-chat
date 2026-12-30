@@ -103,20 +103,21 @@ class PaymentRefundConcurrencyTest {
 
 			Long insertedId = ((Number) entityManager.createNativeQuery("SELECT LAST_INSERT_ID()")
 				.getSingleResult()).longValue();
-			return orderRepository.findById(insertedId).orElseThrow();
+			Order insertedOrder = orderRepository.findById(insertedId).orElseThrow();
+
+			String uniquePaymentId = "pay_conc_init_" + insertedId + "_" + UUID.randomUUID().toString().substring(0, 8);
+			paymentRepository.saveAndFlush(
+				Payment.builder()
+					.order(insertedOrder)
+					.paymentId(uniquePaymentId)
+					.amount(10000)
+					.status(PaymentStatus.READY)
+					.build()
+			);
+			return insertedOrder;
 		});
 
 		this.testOrderId = order.getId();
-
-		String uniquePaymentId = "pay_conc_init_" + testOrderId + "_" + UUID.randomUUID().toString().substring(0, 8);
-		paymentRepository.saveAndFlush(
-			Payment.builder()
-				.order(order)
-				.paymentId(uniquePaymentId)
-				.amount(10000)
-				.status(PaymentStatus.READY)
-				.build()
-		);
 	}
 
 	@AfterEach
@@ -196,32 +197,38 @@ class PaymentRefundConcurrencyTest {
 		AtomicInteger unexpectedError = new AtomicInteger();
 		List<Throwable> errors = new CopyOnWriteArrayList<>();
 
-		for (int i = 0; i < threadCount; i++) {
-			pool.submit(() -> {
-				ready.countDown();
-				try {
-					start.await();
-					task.run();
-					success.incrementAndGet();
-				} catch (IllegalStateException
-						 | IllegalArgumentException
-						 | DataIntegrityViolationException
-						 | ObjectOptimisticLockingFailureException e) {
-					expectedReject.incrementAndGet();
-					errors.add(e);
-				} catch (Throwable t) {
-					unexpectedError.incrementAndGet();
-					errors.add(t);
-				} finally {
-					done.countDown();
-				}
-			});
-		}
+		try {
+			for (int i = 0; i < threadCount; i++) {
+				pool.submit(() -> {
+					ready.countDown();
+					try {
+						start.await();
+						task.run();
+						success.incrementAndGet();
+					} catch (IllegalStateException
+							 | IllegalArgumentException
+							 | DataIntegrityViolationException
+							 | ObjectOptimisticLockingFailureException e) {
+						expectedReject.incrementAndGet();
+						errors.add(e);
+					} catch (Throwable t) {
+						unexpectedError.incrementAndGet();
+						errors.add(t);
+					} finally {
+						done.countDown();
+					}
+				});
+			}
 
-		assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
-		start.countDown();
-		assertThat(done.await(15, TimeUnit.SECONDS)).isTrue();
-		pool.shutdown();
+			assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
+			start.countDown();
+			assertThat(done.await(15, TimeUnit.SECONDS)).isTrue();
+		} finally {
+			pool.shutdown();
+			if (!pool.awaitTermination(5, TimeUnit.SECONDS)) {
+				pool.shutdownNow();
+			}
+		}
 
 		return new ConcurrencyResult(success.get(), expectedReject.get(), unexpectedError.get(), errors);
 	}
