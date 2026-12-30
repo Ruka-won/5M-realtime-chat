@@ -6,14 +6,19 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.realtimechat.cart.dto.request.CartItemCreateRequest;
+import com.realtimechat.cart.dto.request.CartItemUpdateRequest;
 import com.realtimechat.cart.dto.response.CartItemCreateResponse;
+import com.realtimechat.cart.dto.response.CartItemUpdateResponse;
 import com.realtimechat.cart.dto.response.CartResponse;
 import com.realtimechat.cart.service.CartService;
 import com.realtimechat.common.response.ApiResponse;
@@ -51,5 +56,31 @@ public class CartController {
 
 		// 공통 응답 DTO 반환
 		return ResponseEntity.ok(ApiResponse.ok(response));
+	}
+
+	@PatchMapping("/items/{cartItemId}")
+	public ResponseEntity<ApiResponse<CartItemUpdateResponse>> updateCartItemQuantity(
+		@AuthenticationPrincipal Long userId,
+		@PathVariable Long cartItemId,
+		@Valid @RequestBody CartItemUpdateRequest request
+	) {
+		// 서비스 호출로 장바구니 상품 수량 변경
+		CartItemUpdateResponse response =
+			cartService.updateCartItemQuantity(userId, cartItemId, request);
+
+		// 공통 응답 DTO 반환
+		return ResponseEntity.ok(ApiResponse.ok(response));
+	}
+
+	@DeleteMapping("/items/{cartItemId}")
+	public ResponseEntity<Void> deleteCartItem(
+		@AuthenticationPrincipal Long userId,
+		@PathVariable Long cartItemId
+	) {
+		// 서비스 호출로 장바구니 상품 삭제
+		cartService.deleteCartItem(userId, cartItemId);
+
+		// 응답 반환
+		return ResponseEntity.noContent().build();
 	}
 }

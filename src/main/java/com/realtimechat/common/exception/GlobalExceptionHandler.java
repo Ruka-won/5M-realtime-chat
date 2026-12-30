@@ -40,6 +40,19 @@ public class GlobalExceptionHandler {
 	}
 
 	/**
+	 * 상태 충돌/역전 예외 처리
+	 * 취소·환불된 결제 재확인 등 현재 상태에서 허용되지 않는 요청을 warn 로그와 4xx로 응답한다.
+	 */
+	@ExceptionHandler(IllegalStateException.class)
+	public ResponseEntity<ErrorResponse> handleIllegalStateException(
+		HttpServletRequest request,
+		IllegalStateException e) {
+		log.warn("[{} {}] IllegalStateException: {}",
+			request.getMethod(), request.getRequestURI(), e.getMessage());
+		return handleClientError(request, INVALID_INPUT, null);
+	}
+
+	/**
 	 * 요청 형식 오류 처리 - G001
 	 * JSON 파싱 실패, 쿼리·경로 변수 타입 변환 실패, 필수 쿼리 누락
 	 */

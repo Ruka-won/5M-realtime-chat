@@ -49,7 +49,7 @@ class ProductSearchPerformanceTest {
 		Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "id"));
 
 		// 1. 준비 운동: 첫 호출은 연결 준비 때문에 느려서 측정에서 제외
-		productService.getProducts("사과", pageable);
+		productService.getProducts(null, "사과", pageable);
 
 		// 2. 스레드(창구 직원) threadCount개 준비
 		ExecutorService executorService = Executors.newFixedThreadPool(threadCount);
@@ -63,7 +63,7 @@ class ProductSearchPerformanceTest {
 		for (int i = 0; i < USER_COUNT; i++) {
 			executorService.submit(() -> {
 				try {
-					productService.getProducts("사과", pageable);
+					productService.getProducts(null, "사과", pageable);
 				} catch (Exception e) {
 					failCount.incrementAndGet();
 				} finally {
