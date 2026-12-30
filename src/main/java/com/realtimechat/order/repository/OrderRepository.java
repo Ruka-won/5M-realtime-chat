@@ -36,7 +36,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 		@Param("status") OrderStatus status,
 		Pageable pageable
 	);
-}
+	
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select o from Order o where o.id = :id")
 	Optional<Order> findByIdForUpdate(@Param("id") Long id);
