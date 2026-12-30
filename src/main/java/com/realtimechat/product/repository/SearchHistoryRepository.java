@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.realtimechat.product.entity.SearchHistory;
+import com.realtimechat.user.dto.response.UserSearchHistoryResponse;
 
 public interface SearchHistoryRepository extends JpaRepository<SearchHistory, Long> {
 
@@ -56,4 +57,18 @@ public interface SearchHistoryRepository extends JpaRepository<SearchHistory, Lo
 		@Param("userId") Long userId,
 		@Param("now") LocalDateTime now
 	);
+
+	/**
+	 * 회원의 검색어를 검색어별로 묶어 마지막으로 검색한 시간이 최근인 순으로 조회합니다. (삭제된 기록 제외)
+	 *
+	 * @param userId 회원 ID
+	 * @param pageable 가져올 개수 (첫 페이지, 10개)
+	 * @return 검색어와 마지막 검색 시간 목록
+	 */
+	@Query("SELECT new com.realtimechat.user.dto.response.UserSearchHistoryResponse(s.keyword, MAX(s.createdAt)) "
+		+ "FROM SearchHistory s "
+		+ "WHERE s.user.id = :userId AND s.deletedAt IS NULL "
+		+ "GROUP BY s.keyword "
+		+ "ORDER BY MAX(s.createdAt) DESC")
+	List<UserSearchHistoryResponse> findRecentKeywords(@Param("userId") Long userId, Pageable pageable);
 }
