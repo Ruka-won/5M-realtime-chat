@@ -61,37 +61,13 @@ class PaymentRefundConcurrencyTest {
 
 	private TransactionTemplate txTemplate;
 	private Long testOrderId;
-	private Long createdTestUserId;
 
 	@BeforeEach
 	void setUp() {
 		this.txTemplate = new TransactionTemplate(transactionManager);
-		this.createdTestUserId = null;
 
 		User user = userRepository.findAll().stream().findFirst()
-			.orElseGet(() -> {
-				Long userId = txTemplate.execute(status -> {
-					String suffix = UUID.randomUUID().toString().substring(0, 8);
-					String phoneTail = String.format("%08d", Math.abs(System.nanoTime()) % 100_000_000L);
-					String phone = "010" + phoneTail;
-
-					entityManager.createNativeQuery(
-							"INSERT INTO users (email, password, name, phone, birth_date, created_at, updated_at) " +
-								"VALUES (:email, :password, :name, :phone, :birthDate, NOW(6), NOW(6))"
-						)
-						.setParameter("email", "conc-test-" + suffix + "@example.com")
-						.setParameter("password", "{noop}test-password-123!")
-						.setParameter("name", "동시성테스터")
-						.setParameter("phone", phone)
-						.setParameter("birthDate", "990101")
-						.executeUpdate();
-
-					return ((Number) entityManager.createNativeQuery("SELECT LAST_INSERT_ID()")
-						.getSingleResult()).longValue();
-				});
-				this.createdTestUserId = userId;
-				return userRepository.findById(userId).orElseThrow();
-			});
+			.orElseThrow(() -> new IllegalStateException("테스트용 User 데이터가 필요합니다."));
 
 		Order order = txTemplate.execute(status -> {
 			String orderNumber = "ORD-CONC-" + UUID.randomUUID().toString().substring(0, 8);
@@ -108,37 +84,34 @@ class PaymentRefundConcurrencyTest {
 
 			Long insertedId = ((Number) entityManager.createNativeQuery("SELECT LAST_INSERT_ID()")
 				.getSingleResult()).longValue();
-			Order insertedOrder = orderRepository.findById(insertedId).orElseThrow();
-
-			String uniquePaymentId = "pay_conc_init_" + insertedId + "_" + UUID.randomUUID().toString().substring(0, 8);
-			paymentRepository.saveAndFlush(
-				Payment.builder()
-					.order(insertedOrder)
-					.paymentId(uniquePaymentId)
-					.amount(10000)
-					.status(PaymentStatus.READY)
-					.build()
-			);
-			return insertedOrder;
+			return orderRepository.findById(insertedId).orElseThrow();
 		});
 
 		this.testOrderId = order.getId();
+
+		String uniquePaymentId = "pay_conc_init_" + testOrderId + "_" + UUID.randomUUID().toString().substring(0, 8);
+		paymentRepository.saveAndFlush(
+			Payment.builder()
+				.order(order)
+				.paymentId(uniquePaymentId)
+				.amount(10000)
+				.status(PaymentStatus.READY)
+				.build()
+		);
 	}
 
 	@AfterEach
 	void tearDown() {
+		if (testOrderId == null) {
+			return;
+		}
 		txTemplate.executeWithoutResult(status -> {
-			if (testOrderId != null) {
-				List<Refund> refunds = refundRepository.findAllByOrder_Id(testOrderId);
-				if (!refunds.isEmpty()) {
-					refundRepository.deleteAll(refunds);
-				}
-				paymentRepository.findByOrderId(testOrderId).ifPresent(paymentRepository::delete);
-				orderRepository.findById(testOrderId).ifPresent(orderRepository::delete);
+			List<Refund> refunds = refundRepository.findAllByOrder_Id(testOrderId);
+			if (!refunds.isEmpty()) {
+				refundRepository.deleteAll(refunds);
 			}
-			if (createdTestUserId != null) {
-				userRepository.findById(createdTestUserId).ifPresent(userRepository::delete);
-			}
+			paymentRepository.findByOrderId(testOrderId).ifPresent(paymentRepository::delete);
+			orderRepository.findById(testOrderId).ifPresent(orderRepository::delete);
 		});
 	}
 
@@ -202,38 +175,32 @@ class PaymentRefundConcurrencyTest {
 		AtomicInteger unexpectedError = new AtomicInteger();
 		List<Throwable> errors = new CopyOnWriteArrayList<>();
 
-		try {
-			for (int i = 0; i < threadCount; i++) {
-				pool.submit(() -> {
-					ready.countDown();
-					try {
-						start.await();
-						task.run();
-						success.incrementAndGet();
-					} catch (IllegalStateException
-							 | IllegalArgumentException
-							 | DataIntegrityViolationException
-							 | ObjectOptimisticLockingFailureException e) {
-						expectedReject.incrementAndGet();
-						errors.add(e);
-					} catch (Throwable t) {
-						unexpectedError.incrementAndGet();
-						errors.add(t);
-					} finally {
-						done.countDown();
-					}
-				});
-			}
-
-			assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
-			start.countDown();
-			assertThat(done.await(15, TimeUnit.SECONDS)).isTrue();
-		} finally {
-			pool.shutdown();
-			if (!pool.awaitTermination(5, TimeUnit.SECONDS)) {
-				pool.shutdownNow();
-			}
+		for (int i = 0; i < threadCount; i++) {
+			pool.submit(() -> {
+				ready.countDown();
+				try {
+					start.await();
+					task.run();
+					success.incrementAndGet();
+				} catch (IllegalStateException
+						 | IllegalArgumentException
+						 | DataIntegrityViolationException
+						 | ObjectOptimisticLockingFailureException e) {
+					expectedReject.incrementAndGet();
+					errors.add(e);
+				} catch (Throwable t) {
+					unexpectedError.incrementAndGet();
+					errors.add(t);
+				} finally {
+					done.countDown();
+				}
+			});
 		}
+
+		assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
+		start.countDown();
+		assertThat(done.await(15, TimeUnit.SECONDS)).isTrue();
+		pool.shutdown();
 
 		return new ConcurrencyResult(success.get(), expectedReject.get(), unexpectedError.get(), errors);
 	}
