@@ -55,7 +55,7 @@ public class AdminProductController {
 		@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
 	) {
 		// 서비스 호출로 상품 목록 조회
-		PageResponse<ProductListResponse> response = productService.getProducts(keyword, pageable);
+		PageResponse<ProductListResponse> response = productService.getAdminProducts(keyword, pageable);
 
 		// 공통 응답 DTO 반환
 		return ResponseEntity.ok(ApiResponse.ok(response));
@@ -87,7 +87,6 @@ public class AdminProductController {
 
 	@GetMapping("/{productId}")
 	public ResponseEntity<ApiResponse<ProductDetailResponse>> getProductDetail(@PathVariable("productId") Long productId) {
-
 		// 서비스 호출로 상품 단건 조회
 		ProductDetailResponse response = productService.getProductDetail(productId);
 

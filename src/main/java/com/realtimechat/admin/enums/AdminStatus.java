@@ -6,5 +6,7 @@ public enum AdminStatus {
 	/** 승인 */
 	APPROVED,
 	/** 거부 */
-	REJECTED
+	REJECTED,
+	/** 관리자 권한 해제*/
+	RELEASED
 }
