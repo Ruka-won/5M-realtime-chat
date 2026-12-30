@@ -61,13 +61,32 @@ class PaymentRefundConcurrencyTest {
 
 	private TransactionTemplate txTemplate;
 	private Long testOrderId;
+	private Long createdTestUserId;
 
 	@BeforeEach
 	void setUp() {
 		this.txTemplate = new TransactionTemplate(transactionManager);
+		this.createdTestUserId = null;
 
 		User user = userRepository.findAll().stream().findFirst()
-			.orElseThrow(() -> new IllegalStateException("테스트용 User 데이터가 필요합니다."));
+			.orElseGet(() -> {
+				Long userId = txTemplate.execute(status -> {
+					String suffix = UUID.randomUUID().toString().substring(0, 8);
+					// TODO: users 테이블의 NOT NULL 컬럼/기본값에 맞게 컬럼 목록만 조정하세요.
+					entityManager.createNativeQuery(
+							"INSERT INTO users (email, password, created_at, updated_at) " +
+								"VALUES (:email, :password, NOW(6), NOW(6))"
+						)
+						.setParameter("email", "conc-test-" + suffix + "@example.com")
+						.setParameter("password", "{noop}test-password-123!")
+						.executeUpdate();
+
+					return ((Number) entityManager.createNativeQuery("SELECT LAST_INSERT_ID()")
+						.getSingleResult()).longValue();
+				});
+				this.createdTestUserId = userId;
+				return userRepository.findById(userId).orElseThrow();
+			});
 
 		Order order = txTemplate.execute(status -> {
 			String orderNumber = "ORD-CONC-" + UUID.randomUUID().toString().substring(0, 8);
@@ -102,16 +121,18 @@ class PaymentRefundConcurrencyTest {
 
 	@AfterEach
 	void tearDown() {
-		if (testOrderId == null) {
-			return;
-		}
 		txTemplate.executeWithoutResult(status -> {
-			List<Refund> refunds = refundRepository.findAllByOrder_Id(testOrderId);
-			if (!refunds.isEmpty()) {
-				refundRepository.deleteAll(refunds);
+			if (testOrderId != null) {
+				List<Refund> refunds = refundRepository.findAllByOrder_Id(testOrderId);
+				if (!refunds.isEmpty()) {
+					refundRepository.deleteAll(refunds);
+				}
+				paymentRepository.findByOrderId(testOrderId).ifPresent(paymentRepository::delete);
+				orderRepository.findById(testOrderId).ifPresent(orderRepository::delete);
 			}
-			paymentRepository.findByOrderId(testOrderId).ifPresent(paymentRepository::delete);
-			orderRepository.findById(testOrderId).ifPresent(orderRepository::delete);
+			if (createdTestUserId != null) {
+				userRepository.findById(createdTestUserId).ifPresent(userRepository::delete);
+			}
 		});
 	}
 

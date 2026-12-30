@@ -12,7 +12,8 @@ import lombok.RequiredArgsConstructor;
 @Configuration
 @EnableWebSocket
 @RequiredArgsConstructor
-public class WebSocketConfig implements WebSocketConfigurer {
+public class
+WebSocketConfig implements WebSocketConfigurer {
 
 	private final ChatWebSocketHandler chatWebSocketHandler;
 
