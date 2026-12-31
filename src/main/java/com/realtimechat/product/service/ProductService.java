@@ -20,7 +20,10 @@ import com.realtimechat.product.dto.response.ProductListResponse;
 import com.realtimechat.product.dto.response.ProductUpdateResponse;
 import com.realtimechat.product.entity.Product;
 import com.realtimechat.product.entity.SearchHistory;
+import com.realtimechat.product.enums.ProductStatus;
+import com.realtimechat.product.enums.SaleType;
 import com.realtimechat.product.repository.ProductRepository;
+import com.realtimechat.product.repository.ProductSpecification;
 import com.realtimechat.product.repository.SearchHistoryRepository;
 import com.realtimechat.user.entity.User;
 import com.realtimechat.user.repository.UserRepository;
@@ -84,8 +87,29 @@ public class ProductService {
 	 * @return 상품 목록 페이지
 	 */
 	@Transactional
-	public PageResponse<ProductListResponse> getAdminProducts(String keyword, Pageable pageable) {
-		return getProducts(null, keyword, pageable);
+	public PageResponse<ProductListResponse> getAdminProducts(
+		String keyword, ProductStatus status, SaleType saleType, Pageable pageable) {
+
+		// 빈 검색어는 null, 아니면 앞뒤 공백 제거
+		String trimmedKeyword = (keyword == null || keyword.isBlank()) ? null : keyword.strip();
+
+		// 고른 조건으로 상품 조회
+		Page<Product> productPage = productRepository.findAll(
+			ProductSpecification.adminSearch(status, saleType, trimmedKeyword), pageable);
+
+		// 상품 목록을 응답 DTO 페이지로 변환
+		Page<ProductListResponse> productListPage = productPage.map(product -> new ProductListResponse(
+			product.getId(),
+			product.getName(),
+			product.getPrice(),
+			product.getStock(),
+			product.getImageUrl(),
+			product.getStatus(),
+			product.getSaleType()
+		));
+
+		// 공통 페이지 응답 DTO 반환
+		return PageResponse.from(productListPage);
 	}
 
 	@Transactional
