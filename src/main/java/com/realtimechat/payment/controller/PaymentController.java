@@ -1,6 +1,7 @@
 package com.realtimechat.payment.controller;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,6 +22,7 @@ public class PaymentController {
 
 	@PostMapping("/payments/confirm")
 	public ResponseEntity<OrderPaymentService.ConfirmResult> confirmPayment(
+		@AuthenticationPrincipal Long userId,
 		Long orderId,
 		@RequestBody PaymentConfirmRequest request
 	) {
@@ -28,18 +30,19 @@ public class PaymentController {
 		String paymentId = request.paymentId();
 
 		return ResponseEntity.ok(
-			orderPaymentService.confirmPayment(resolvedOrderId, paymentId)
+			orderPaymentService.confirmPayment(userId, resolvedOrderId, paymentId)
 		);
 	}
 
 	@PostMapping("/orders/{orderId}/refunds")
 	public ResponseEntity<OrderPaymentService.RefundResult> refundPayment(
+		@AuthenticationPrincipal Long userId,
 		@PathVariable Long orderId,
 		@RequestBody(required = false) RefundRequest request
 	) {
 		String reason = (request == null) ? null : request.reason();
 		return ResponseEntity.ok(
-			orderPaymentService.refundPayment(orderId, reason)
+			orderPaymentService.refundPayment(userId, orderId, reason)
 		);
 	}
 }
