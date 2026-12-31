@@ -30,6 +30,9 @@ public class Order extends BaseEntity {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
+	@Column(name = "order_number", unique = true, length = 30)
+	private String orderNumber;
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "user_id")
 	private User user;
@@ -52,20 +55,24 @@ public class Order extends BaseEntity {
 		this.shippingAddress = shippingAddress;
 	}
 
+	public void updateOrderNumber(String orderNumber) {
+		this.orderNumber = orderNumber;
+	}
+
 	public boolean isOwnedBy(Long userId) {
 		return this.user != null && userId != null && userId.equals(this.user.getId());
 	}
 
 	public void markPaid() {
 		if (this.status != OrderStatus.PENDING) {
-			throw new IllegalStateException("결제 대기 상태만 결제 완료로 전환할 수 있습니다.");
+			throw new IllegalStateException("주문 대기 상태만 결제 완료로 전환할 수 있습니다.");
 		}
 		this.status = OrderStatus.PAID;
 	}
 
 	public void cancelPending() {
 		if (this.status != OrderStatus.PENDING) {
-			throw new IllegalStateException("결제 대기 상태만 취소할 수 있습니다.");
+			throw new IllegalStateException("주문 대기 상태만 주문 실패로 전환할 수 있습니다.");
 		}
 		this.status = OrderStatus.CANCELLED;
 	}
