@@ -47,7 +47,9 @@ public enum ErrorCode {
 	REJECT_REASON_REQUIRED(HttpStatus.BAD_REQUEST, "M005", "거부 사유를 입력해 주세요."),
 	NOT_ADMIN(HttpStatus.NOT_FOUND, "M006", "관리자가 아닌 회원입니다."),
 	CANNOT_RELEASE_SUPER_ADMIN(HttpStatus.BAD_REQUEST, "M007", "최고 관리자는 해제할 수 없습니다."),
-	RELEASED_ADMIN_REQUEST(HttpStatus.CONFLICT, "M008", "관리자 권한이 해제된 회원은 다시 요청할 수 없습니다.");
+	RELEASED_ADMIN_REQUEST(HttpStatus.CONFLICT, "M008", "관리자 권한이 해제된 회원은 다시 요청할 수 없습니다."),
+	INVALID_DASHBOARD_PERIOD(HttpStatus.BAD_REQUEST, "M009", "시작일이 종료일보다 늦습니다."),
+	SEARCH_HISTORY_NOT_FOUND(HttpStatus.NOT_FOUND, "M010", "삭제할 검색 기록이 없습니다.");
 
 	private final HttpStatus status;
 	private final String code;

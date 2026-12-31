@@ -24,6 +24,8 @@ import com.realtimechat.product.dto.response.ProductCreateResponse;
 import com.realtimechat.product.dto.response.ProductDetailResponse;
 import com.realtimechat.product.dto.response.ProductListResponse;
 import com.realtimechat.product.dto.response.ProductUpdateResponse;
+import com.realtimechat.product.enums.ProductStatus;
+import com.realtimechat.product.enums.SaleType;
 import com.realtimechat.product.service.ProductService;
 
 import jakarta.validation.Valid;
@@ -52,10 +54,12 @@ public class AdminProductController {
 	@GetMapping
 	public ResponseEntity<ApiResponse<PageResponse<ProductListResponse>>> getProducts(
 		@RequestParam(required = false) String keyword,
+		@RequestParam(required = false) ProductStatus status,
+		@RequestParam(required = false) SaleType saleType,
 		@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
 	) {
 		// 서비스 호출로 상품 목록 조회
-		PageResponse<ProductListResponse> response = productService.getProducts(keyword, pageable);
+		PageResponse<ProductListResponse> response = productService.getAdminProducts(keyword, status, saleType, pageable);
 
 		// 공통 응답 DTO 반환
 		return ResponseEntity.ok(ApiResponse.ok(response));

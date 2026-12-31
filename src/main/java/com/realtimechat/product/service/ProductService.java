@@ -20,8 +20,13 @@ import com.realtimechat.product.dto.response.ProductListResponse;
 import com.realtimechat.product.dto.response.ProductUpdateResponse;
 import com.realtimechat.product.entity.Product;
 import com.realtimechat.product.entity.SearchHistory;
+import com.realtimechat.product.enums.ProductStatus;
+import com.realtimechat.product.enums.SaleType;
 import com.realtimechat.product.repository.ProductRepository;
+import com.realtimechat.product.repository.ProductSpecification;
 import com.realtimechat.product.repository.SearchHistoryRepository;
+import com.realtimechat.user.entity.User;
+import com.realtimechat.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -33,6 +38,7 @@ public class ProductService {
 	private final ProductRepository productRepository;
 	private final SearchHistoryRepository searchHistoryRepository;
 	private final AdminRepository adminRepository;
+	private final UserRepository userRepository;
 
 	@Transactional
 	public ProductCreateResponse createProduct(Long userId, ProductCreateRequest request) {
@@ -70,8 +76,44 @@ public class ProductService {
 		);
 	}
 
+	// 관리자 상품 목록용 위임 메서드
+
+	/**
+	 * 관리자 상품 목록을 조회합니다.
+	 * 관리자용 목록 작업 전까지는 회원 상품 목록과 같은 로직을 사용합니다. (회원 없이 검색 기록 저장)
+	 *
+	 * @param keyword 검색어 (없으면 전체 목록)
+	 * @param pageable 페이지 정보
+	 * @return 상품 목록 페이지
+	 */
 	@Transactional
-	public PageResponse<ProductListResponse> getProducts(String keyword, Pageable pageable) {
+	public PageResponse<ProductListResponse> getAdminProducts(
+		String keyword, ProductStatus status, SaleType saleType, Pageable pageable) {
+
+		// 빈 검색어는 null, 아니면 앞뒤 공백 제거
+		String trimmedKeyword = (keyword == null || keyword.isBlank()) ? null : keyword.strip();
+
+		// 고른 조건으로 상품 조회
+		Page<Product> productPage = productRepository.findAll(
+			ProductSpecification.adminSearch(status, saleType, trimmedKeyword), pageable);
+
+		// 상품 목록을 응답 DTO 페이지로 변환
+		Page<ProductListResponse> productListPage = productPage.map(product -> new ProductListResponse(
+			product.getId(),
+			product.getName(),
+			product.getPrice(),
+			product.getStock(),
+			product.getImageUrl(),
+			product.getStatus(),
+			product.getSaleType()
+		));
+
+		// 공통 페이지 응답 DTO 반환
+		return PageResponse.from(productListPage);
+	}
+
+	@Transactional
+	public PageResponse<ProductListResponse> getProducts(Long userId, String keyword, Pageable pageable) {
 		Page<Product> productPage;
 
 		// 검색어 유무에 따라 삭제되지 않은 상품 목록 조회
@@ -81,9 +123,15 @@ public class ProductService {
 			// 검색어 앞뒤 공백 제거
 			String trimmedKeyword = keyword.strip();
 
-			// 인기 검색어 집계를 위해 검색 기록 저장
-			// TODO: 로그인 연동 후 검색한 회원(user) 저장
+			// 로그인한 회원이면 회원 찾기 (손님이거나 탈퇴한 회원이면 null)
+			User user = null;
+			if (userId != null) {
+				user = userRepository.findByIdAndDeletedAtIsNull(userId).orElse(null);
+			}
+
+			// 인기 검색어 집계와 내 검색 기록을 위해 검색 기록 저장
 			SearchHistory searchHistory = SearchHistory.builder()
+				.user(user)
 				.keyword(trimmedKeyword)
 				.build();
 			searchHistoryRepository.save(searchHistory);

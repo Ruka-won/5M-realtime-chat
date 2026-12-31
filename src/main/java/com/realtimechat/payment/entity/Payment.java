@@ -65,4 +65,7 @@ public class Payment extends BaseEntity {
 	public void markCancelled() {
 		this.status = PaymentStatus.CANCELLED;
 	}
+	public void markRefunded() {
+		markCancelled();
+	}
 }

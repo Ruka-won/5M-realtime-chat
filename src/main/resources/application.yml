@@ -1,17 +1,36 @@
 spring:
   application:
     name: realtime-chat
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/realtime_chat?serverTimezone=Asia/Seoul&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
   data:
     web:
       pageable:
         default-page-size: 10
         max-page-size: 100
-
-  profiles:
-    active: local
-
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
   jpa:
     open-in-view: false
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
     properties:
       hibernate:
         format_sql: true
+
+jwt:
+  secret:
+    key: ${JWT_SECRET_KEY:}
+
+portone:
+  api:
+    base-url: https://api.portone.io
+    secret: ${PORTONE_API_SECRET:}
+  webhook:
+    secret: ${PORTONE_WEBHOOK_SECRET:}
