@@ -45,7 +45,7 @@ async function loadOrder() {
     label.querySelector('input').disabled = isPaid;
   });
   payButton.textContent = isPaid ? '결제 확인 다시 하기' : '결제하기';
-  cancelButton.hidden = !isPending || isPaid;
+  cancelButton.hidden = true; // 주문 취소 API가 만들어지면 !isPending || isPaid 로 되돌린다
   document.querySelector('#open-refund').hidden = order.status !== 'PAID';
   showView('order', '주문 상세');
 }
@@ -180,17 +180,6 @@ async function start() {
     if (order.status === 'PENDING' && localStorage.getItem(PAID_KEY)) await confirmPayment();
   } catch (e) {
     showError(e);
-    return;
-  }
-
-  // 내 정보를 불러올 수 있으면 주문자 칸을 미리 채운다
-  try {
-    const me = await api('/users/me');
-    payForm.fullName.value = me.name;
-    payForm.phoneNumber.value = me.phone;
-    payForm.email.value = me.email;
-  } catch (e) {
-    // 못 불러와도 직접 입력하면 되므로 넘어간다
   }
 }
 
