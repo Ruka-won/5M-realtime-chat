@@ -38,3 +38,15 @@ out/
 
 application-local.yml
 .env
+
+### k6 ###
+/order-concurrency.js
+/summary.json
+/order-load.js
+/product-load.js
+/order-deadlock.js
+/order-error-load.js
+/order-list-load.js
+/order-mixed-scenario.js
+/payment-concurrency.js
+/payment-summary.json
