@@ -6,6 +6,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.realtimechat.common.exception.BusinessException;
+import com.realtimechat.common.exception.ErrorCode;
 import com.realtimechat.order.entity.Order;
 import com.realtimechat.order.repository.OrderRepository;
 import com.realtimechat.payment.client.PortOneClient;
@@ -36,10 +38,15 @@ public class OrderPaymentService {
 	}
 
 	@Transactional
-	public ConfirmResult confirmPayment(Long orderId, String paymentId) {
+	public ConfirmResult confirmPayment(Long userId, Long orderId, String paymentId) {
 		// 락 순서 통일: Order -> Payment
 		Order order = orderRepository.findByIdForUpdate(orderId)
 			.orElseThrow(() -> new IllegalArgumentException("주문이 없습니다. orderId=" + orderId));
+
+		// 주문한 사람이 본인인지 확인
+		if(!order.getUser().getId().equals(userId)) {
+			throw new BusinessException(ErrorCode.ORDER_NOT_FOUND);
+		}
 
 		Payment payment = paymentRepository.findByOrderIdForUpdate(orderId)
 			.orElseThrow(() -> new IllegalArgumentException("결제 정보가 없습니다. orderId=" + orderId));
@@ -90,10 +97,15 @@ public class OrderPaymentService {
 	}
 
 	@Transactional
-	public RefundResult refundPayment(Long orderId, String reason) {
+	public RefundResult refundPayment(Long userId, Long orderId, String reason) {
 		// 락 순서 통일: Order -> Payment
 		Order order = orderRepository.findByIdForUpdate(orderId)
 			.orElseThrow(() -> new IllegalArgumentException("주문이 없습니다. orderId=" + orderId));
+
+		// 주문한 사람이 본인인지 확인
+		if (!order.getUser().getId().equals(userId)) {
+			throw new BusinessException(ErrorCode.ORDER_NOT_FOUND);
+		}
 
 		Payment payment = paymentRepository.findByOrderIdForUpdate(orderId)
 			.orElseThrow(() -> new IllegalArgumentException("결제 정보가 없습니다. orderId=" + orderId));
