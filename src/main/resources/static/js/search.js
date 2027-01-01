@@ -1,5 +1,5 @@
 // 검색: 상품 검색 (GET /products?keyword=), 인기 검색어 (GET /search/popular),
-// 내 검색 기록 (GET, DELETE /search/histories)
+// 내 검색 기록 (GET, DELETE /users/me/search-histories)
 
 const keyword = (new URLSearchParams(location.search).get('keyword') || '').trim();
 
@@ -17,7 +17,7 @@ function saveRecentKeywords(keywords) {
 async function renderRecentKeywords() {
   let histories = getRecentKeywords().map((word) => ({ keyword: word }));
   if (getLoginUser()) {
-    histories = await api('/search/histories?size=10').catch(() => histories);
+    histories = await api('/users/me/search-histories').catch(() => histories);
   }
 
   const box = document.querySelector('#recent');
@@ -42,11 +42,10 @@ async function renderRecentKeywords() {
 
 async function deleteHistory(history) {
   try {
-    if (history.historyId) {
-      await api(`/search/histories/${history.historyId}`, 'DELETE');
-    } else {
-      saveRecentKeywords(getRecentKeywords().filter((word) => word !== history.keyword));
+    if (getLoginUser()) {
+      await api(`/users/me/search-histories?keyword=${encodeURIComponent(history.keyword)}`, 'DELETE');
     }
+    saveRecentKeywords(getRecentKeywords().filter((word) => word !== history.keyword));
     await renderRecentKeywords();
   } catch (e) {
     showError(e);

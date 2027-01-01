@@ -1,5 +1,5 @@
 // 회원 목록 (GET /admin/users), 관리자 승인·거부 (PATCH /admin/users/{id}/admin-status),
-// 관리자 해제 (DELETE /admin/users/{id}/admin), 회원 삭제 (DELETE /admin/users/{id})
+// 관리자 해제 (DELETE /admin/users/{id}/admin)
 
 const filter = document.querySelector('#filter');
 const ROLE_NAMES = { USER: '회원', ADMIN: '관리자', SUPER_ADMIN: '최고 관리자' };
@@ -33,15 +33,11 @@ function createUserRow(user) {
   if (isSuperAdmin && user.adminStatus === 'PENDING') {
     choices.push(['관리자 요청 거부', () => reject(user, url)]);
   }
-  if (user.role === 'ADMIN') {
+  if (isSuperAdmin && user.role === 'ADMIN') {
     choices.push(['일반 회원으로 변경', () => change(null, `${url}/admin`, 'DELETE')]);
   }
   if (choices.length) {
     row.append(createButton('권한 변경', 'yellow', () => openChoices(`${user.name} 님 권한 변경`, choices)));
-  }
-  if (user.role === 'USER') {
-    row.append(createButton('회원 삭제', 'red', () => change(
-      `${user.name} 님을 삭제할까요?`, url, 'DELETE')));
   }
   return row;
 }
