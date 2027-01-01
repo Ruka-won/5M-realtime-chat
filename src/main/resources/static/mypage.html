@@ -12,16 +12,15 @@
     <h1 id="title">마이페이지</h1>
     <p id="message" class="message" role="status"></p>
     <div id="mypage" class="two cart" hidden>
-      <section class="panel stack">
+      <section class="panel stack" hidden>
         <h2>내 정보</h2>
         <div id="info" class="stack"></div>
       </section>
       <nav class="stack" aria-label="내 메뉴">
-        <button type="button" id="open-update" class="button">내 정보 변경</button>
+        <button type="button" id="open-update" class="button" hidden>내 정보 변경</button>
         <a class="button white" href="/orders.html">주문 내역</a>
-        <a class="button white" href="/chats.html">내 문의</a>
         <button type="button" id="admin-request" class="button white">관리자 권한 요청</button>
-        <button type="button" id="open-withdraw" class="button red">회원 탈퇴</button>
+        <button type="button" id="open-withdraw" class="button red" hidden>회원 탈퇴</button>
       </nav>
     </div>
     <!-- 내 정보 변경 화면 -->

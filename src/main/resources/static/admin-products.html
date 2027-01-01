@@ -18,7 +18,9 @@
         <input type="search" name="keyword" placeholder="상품명" aria-label="상품 검색">
         <button class="button">검색</button>
       </div>
-      <div class="selects"><select name="status" aria-label="판매 상태"><option value="">상태 전체</option><option value="ON_SALE">판매중</option><option value="PENDING">판매 대기</option><option value="SOLDOUT">품절</option></select></div>
+      <div class="selects"><select name="status" aria-label="판매 상태"><option value="">상태 전체</option><option value="ON_SALE">판매중</option><option value="PENDING">판매 대기</option><option value="SOLDOUT">품절</option></select>
+        <select name="saleType" aria-label="판매 유형"><option value="">유형 전체</option><option value="NORMAL">일반</option><option value="SPECIAL">특가</option></select>
+        <select name="sort" aria-label="정렬"><option value="">기본 정렬</option><option value="stock,asc">재고 적은 순</option><option value="createdAt,desc">최근 등록순</option></select></div>
     </form>
     <p id="message" class="message" role="status"></p>
     <div id="products" class="stack"></div>

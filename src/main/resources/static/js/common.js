@@ -2,8 +2,7 @@
 
 const STATUS_NAMES = { PENDING: '판매 대기', ON_SALE: '판매중', SOLDOUT: '품절' };
 const ORDER_STATUS_NAMES = {
-  PENDING: '결제 대기', PAID: '결제 완료', PREPARING: '상품 준비 중', SHIPPING: '배송 중',
-  DELIVERED: '배송 완료', CANCELLED: '주문 취소', REFUNDED: '환불 완료'
+  PENDING: '결제 대기', PAID: '결제 완료', CANCELLED: '주문 취소', REFUNDED: '환불 완료'
 };
 
 // ==== 로그인 정보 ====
@@ -262,8 +261,7 @@ const ADMIN_MENU = [
   ['대시보드', '/admin-dashboard.html'],
   ['상품 관리', '/admin-products.html'],
   ['주문 관리', '/admin-orders.html'],
-  ['회원 관리', '/admin-users.html'],
-  ['문의 관리', '/admin-chats.html']
+  ['회원 관리', '/admin-users.html']
 ];
 
 function renderHeader() {
