@@ -50,3 +50,7 @@ application-local.yml
 /order-mixed-scenario.js
 /payment-concurrency.js
 /payment-summary.json
+
+### env ###
+/.env
+/docker-compose.yml
