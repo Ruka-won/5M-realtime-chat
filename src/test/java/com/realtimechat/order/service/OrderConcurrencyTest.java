@@ -1,42 +1,5 @@
 package com.realtimechat.order.service;
 
-import static org.assertj.core.api.Assertions.*;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Queue;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.CyclicBarrier;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.TestPropertySource;
-
-import com.realtimechat.cart.entity.Cart;
-import com.realtimechat.cart.entity.CartItem;
-import com.realtimechat.cart.repository.CartItemRepository;
-import com.realtimechat.cart.repository.CartRepository;
-import com.realtimechat.common.exception.BusinessException;
-import com.realtimechat.common.exception.ErrorCode;
-import com.realtimechat.order.dto.request.OrderCreateRequest;
-import com.realtimechat.product.entity.Product;
-import com.realtimechat.product.enums.ProductStatus;
-import com.realtimechat.product.enums.SaleType;
-import com.realtimechat.product.repository.ProductRepository;
-import com.realtimechat.user.entity.User;
-import com.realtimechat.user.repository.UserRepository;
-
 // 로컬은 동시성 테스트 DB, CI는 환경 변수로 받은 DB를 사용
 // @TestPropertySource(properties = {
 // 	"spring.datasource.url=${DB_URL:jdbc:mysql://localhost:3307/realtime_chat_test?serverTimezone=Asia/Seoul&characterEncoding=UTF-8}",

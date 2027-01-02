@@ -1,6 +1,6 @@
 package com.realtimechat.chat.handler;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Map;
 
 import org.springframework.stereotype.Component;
@@ -9,9 +9,10 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
-import com.realtimechat.chat.domain.ChatMessage;
+import com.realtimechat.chat.entity.ChatMessage;
 import com.realtimechat.chat.repository.ChatMessageRepository;
 import com.realtimechat.chat.repository.ChatRoomRepository;
+import com.realtimechat.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.ObjectMapper;
@@ -23,13 +24,13 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 	private final ChatSessionManager sessionManager;
 	private final ChatRoomRepository chatRoomRepository;
 	private final ChatMessageRepository chatMessageRepository;
+	private final UserRepository userRepository;
 	private final ObjectMapper objectMapper;
 
 	public record WsPayload(
 		String type,        // JOIN, CHAT
 		Long chatRoomId,
 		Long senderId,
-		String senderRole,  // MEMBER, ADMIN
 		String content
 	) {}
 
@@ -59,23 +60,19 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
 		ChatMessage saved = chatMessageRepository.save(
 			ChatMessage.builder()
-				.chatRoomId(payload.chatRoomId())
-				.senderId(payload.senderId())
-				.senderRole(payload.senderRole() != null ? payload.senderRole() : "MEMBER")
+				.chatRoom(room)
+				.sender(userRepository.getReferenceById(payload.senderId()))
 				.content(payload.content())
 				.build()
 		);
 
-		Instant now = saved.getCreatedAt();
-		room.updateLastMessageAt(now);
-		chatRoomRepository.save(room);
+		LocalDateTime now = saved.getCreatedAt();
 
 		String out = objectMapper.writeValueAsString(Map.of(
 			"type", "CHAT",
 			"messageId", saved.getId(),
-			"chatRoomId", saved.getChatRoomId(),
-			"senderId", saved.getSenderId(),
-			"senderRole", saved.getSenderRole(),
+			"chatRoomId", saved.getChatRoom().getId(),
+			"senderId", saved.getSender().getId(),
 			"content", saved.getContent(),
 			"createdAt", now.toString()
 		));
