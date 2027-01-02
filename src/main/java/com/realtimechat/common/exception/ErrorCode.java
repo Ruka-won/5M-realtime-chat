@@ -36,6 +36,7 @@ public enum ErrorCode {
 
 	// 주문
 	ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "O001", "주문을 찾을 수 없습니다."),
+	ORDER_STATUS_INVALID(HttpStatus.CONFLICT, "O002", "변경할 수 없는 주문 상태입니다."),
 
 	// 결제
 

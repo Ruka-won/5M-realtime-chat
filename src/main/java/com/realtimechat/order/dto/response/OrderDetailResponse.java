@@ -8,6 +8,7 @@ import com.realtimechat.order.enums.OrderStatus;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+/** 내 주문 단건 조회 응답이다. */
 @Getter
 @RequiredArgsConstructor
 public class OrderDetailResponse {

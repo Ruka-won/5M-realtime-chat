@@ -19,6 +19,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/** 장바구니 항목 엔티티이다. */
 @Getter
 @Entity
 @Table(
@@ -57,10 +58,20 @@ public class CartItem extends BaseEntity {
 		this.quantity = quantity;
 	}
 
+	/**
+	 * 수량을 더한다.
+	 *
+	 * @param quantity 더할 수량
+	 */
 	public void addQuantity(Integer quantity) {
 		this.quantity += quantity;
 	}
 
+	/**
+	 * 수량을 바꾼다.
+	 *
+	 * @param quantity 바꿀 수량
+	 */
 	public void updateQuantity(Integer quantity) {
 		this.quantity = quantity;
 	}

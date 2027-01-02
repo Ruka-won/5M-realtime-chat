@@ -48,6 +48,7 @@ import com.realtimechat.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** 주문 생성·조회·상태 변경 서비스이다. */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -62,10 +63,18 @@ public class OrderService {
 	private final AdminRepository adminRepository;
 	private final PaymentRepository paymentRepository;
 
+	/**
+	 * 주문을 생성한다.
+	 *
+	 * @param userId 로그인한 회원 ID
+	 * @param request 주문 생성 요청
+	 * @return 주문 생성 응답
+	 * @throws BusinessException 회원이 없으면 UNAUTHORIZED, 장바구니가 없으면 CART_NOT_FOUND, 장바구니가 비면 CART_EMPTY, 상품이 없으면 PRODUCT_NOT_FOUND, 품절이면 PRODUCT_SOLD_OUT, 판매 중이 아니면 PRODUCT_NOT_ON_SALE, 재고가 부족하면 PRODUCT_STOCK_NOT_ENOUGH
+	 */
 	@Transactional
 	public OrderCreateResponse createOrder(Long userId, OrderCreateRequest request) {
 
-		// 로그인한 회원 조회
+		// 회원 찾기
 		if (userId == null) {
 			throw new BusinessException(ErrorCode.UNAUTHORIZED);
 		}
@@ -96,7 +105,7 @@ public class OrderService {
 		}
 		*/
 
-		// 비관적 락 없이 상품 조회(동시성 이슈 재현용)
+		// 상품 조회
 		Map<Long, Product> lockedProducts = new HashMap<>();
 		for (CartItem cartItem : cartItems) {
 			Product product = productRepository.findByIdAndDeletedAtIsNull(cartItem.getProduct().getId())
@@ -104,7 +113,7 @@ public class OrderService {
 			lockedProducts.put(product.getId(), product);
 		}
 
-		// 주문 가능한 상품인지 확인하고 총 주문 금액 계산
+		// 재고 확인
 		int totalAmount = 0;
 
 		for (CartItem cartItem : cartItems) {
@@ -125,7 +134,7 @@ public class OrderService {
 			totalAmount += product.getPrice() * cartItem.getQuantity();
 		}
 
-		// 주문 생성
+		// 주문 만들기
 		Order newOrder = Order.builder()
 			.user(user)
 			.status(OrderStatus.PENDING)
@@ -135,13 +144,13 @@ public class OrderService {
 
 		Order order = orderRepository.save(newOrder);
 
-		// 주문 ID로 주문번호 생성
+		// 주문번호 만들기
 		String orderNumber = "ORD-"
 			+ LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE)
 			+ "-" + String.format("%06d", order.getId());
 		order.updateOrderNumber(orderNumber);
 
-		// 결제 대기 상태로 결제 생성
+		// 결제 만들기
 		Payment payment = Payment.builder()
 			.order(order)
 			.paymentId(UUID.randomUUID().toString())
@@ -150,7 +159,7 @@ public class OrderService {
 			.build();
 		paymentRepository.save(payment);
 
-		// 재고 차감, 주문 항목 저장, 장바구니 항목 삭제
+		// 재고 차감·항목 저장
 		for (CartItem cartItem : cartItems) {
 			Product product = lockedProducts.get(cartItem.getProduct().getId());
 			product.decreaseStock(cartItem.getQuantity());
@@ -165,7 +174,7 @@ public class OrderService {
 			cartItemRepository.delete(cartItem);
 		}
 
-		// 주문 ID, 총 금액, 상태, 결제 ID를 담은 응답 DTO 반환
+		// 반환
 		return new OrderCreateResponse(
 			order.getId(),
 			order.getTotalAmount(),
@@ -174,9 +183,17 @@ public class OrderService {
 		);
 	}
 
+	/**
+	 * 내 주문 목록을 조회한다.
+	 *
+	 * @param userId 로그인한 회원 ID
+	 * @param pageable 페이지 정보
+	 * @return 주문 목록 응답
+	 * @throws BusinessException 회원이 없으면 UNAUTHORIZED
+	 */
 	public PageResponse<OrderListResponse> getOrders(Long userId, Pageable pageable) {
 
-		// 로그인한 회원 조회
+		// 회원 찾기
 		if (userId == null) {
 			throw new BusinessException(ErrorCode.UNAUTHORIZED);
 		}
@@ -184,24 +201,32 @@ public class OrderService {
 		userRepository.findByIdAndDeletedAtIsNull(userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
 
-		// 내 주문만 페이지 조회
+		// 주문 찾기
 		Page<Order> orderPage = orderRepository
 			.findAllByUserIdAndDeletedAtIsNull(userId, pageable);
 
-		// 주문 목록을 응답 DTO 페이지로 변환
+		// 응답으로 바꾸기
 		Page<OrderListResponse> orderListPage = orderPage.map(order -> new OrderListResponse(
 			order.getId(),
 			order.getStatus(),
 			order.getCreatedAt()
 		));
 
-		// 공통 페이지 응답 DTO 반환
+		// 반환
 		return PageResponse.from(orderListPage);
 	}
 
+	/**
+	 * 내 주문 상세를 조회한다.
+	 *
+	 * @param userId 로그인한 회원 ID
+	 * @param orderId 주문 ID
+	 * @return 주문 상세 응답
+	 * @throws BusinessException 회원이 없으면 UNAUTHORIZED, 내 주문이 아니면 ORDER_NOT_FOUND
+	 */
 	public OrderDetailResponse getOrderDetail(Long userId, Long orderId) {
 
-		// 로그인한 회원 조회
+		// 회원 찾기
 		if (userId == null) {
 			throw new BusinessException(ErrorCode.UNAUTHORIZED);
 		}
@@ -209,15 +234,15 @@ public class OrderService {
 		userRepository.findByIdAndDeletedAtIsNull(userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
 
-		// 내 주문 단건 조회
+		// 주문 찾기
 		Order order = orderRepository.findByIdAndUserIdAndDeletedAtIsNull(orderId, userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
 
-		// 주문 항목 조회
+		// 주문 항목 찾기
 		List<OrderItem> orderItems = orderItemRepository
 			.findAllByOrderIdAndDeletedAtIsNullOrderByIdAsc(order.getId());
 
-		// 주문 항목을 응답 DTO 목록으로 변환
+		// 응답으로 바꾸기
 		List<OrderItemResponse> itemList = orderItems.stream()
 			.map(orderItem -> new OrderItemResponse(
 				orderItem.getId(),
@@ -228,7 +253,7 @@ public class OrderService {
 			))
 			.toList();
 
-		// 주문 정보와 주문 항목을 담은 응답 DTO 반환
+		// 반환
 		return new OrderDetailResponse(
 			order.getId(),
 			order.getStatus(),
@@ -239,29 +264,39 @@ public class OrderService {
 		);
 	}
 
+	/**
+	 * 관리자 주문 목록을 조회한다.
+	 *
+	 * @param userId 로그인한 회원 ID
+	 * @param keyword 검색어
+	 * @param status 주문 상태
+	 * @param pageable 페이지 정보
+	 * @return 주문 목록 응답
+	 * @throws BusinessException 승인된 관리자가 아니면 FORBIDDEN
+	 */
 	public AdminOrderPageResponse getAdminOrders(
 		Long userId,
 		String keyword,
 		OrderStatus status,
 		Pageable pageable
 	) {
-		// 로그인한 회원으로 관리자 조회
+		// 관리자 찾기
 		Admin admin = adminRepository.findByUserIdAndDeletedAtIsNull(userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.FORBIDDEN));
 
-		// 승인된 관리자나 최고 관리자만 가능
+		// 승인된 관리자만 가능
 		if (admin.getStatus() != AdminStatus.APPROVED
 			|| (admin.getRole() != AdminRole.ADMIN && admin.getRole() != AdminRole.SUPER_ADMIN)) {
 			throw new BusinessException(ErrorCode.FORBIDDEN);
 		}
 
-		// 검색어 앞뒤 공백 제거
+		// 검색어 정리
 		String trimmedKeyword = keyword == null || keyword.isBlank() ? null : keyword.strip();
 
-		// 이메일이나 주문번호, 상태로 전체 주문 목록 조회
+		// 주문 찾기
 		Page<Order> orderPage = orderRepository.findAdminOrders(trimmedKeyword, status, pageable);
 
-		// 주문 목록을 응답 DTO 목록으로 변환
+		// 응답으로 바꾸기
 		List<AdminOrderListResponse> content = orderPage.getContent().stream()
 			.map(order -> new AdminOrderListResponse(
 				order.getId(),
@@ -272,7 +307,7 @@ public class OrderService {
 			))
 			.toList();
 
-		// 응답 DTO 반환
+		// 반환
 		return new AdminOrderPageResponse(
 			content,
 			orderPage.getNumber(),
@@ -282,27 +317,36 @@ public class OrderService {
 		);
 	}
 
+	/**
+	 * 주문 상태를 변경한다.
+	 *
+	 * @param userId 로그인한 회원 ID
+	 * @param orderId 주문 ID
+	 * @param request 상태 변경 요청
+	 * @return 상태 변경 응답
+	 * @throws BusinessException 승인된 관리자가 아니면 FORBIDDEN, 주문이 없으면 ORDER_NOT_FOUND, 허용되지 않은 전이면 INVALID_INPUT
+	 */
 	@Transactional
 	public OrderStatusUpdateResponse updateOrderStatus(
 		Long userId,
 		Long orderId,
 		OrderStatusUpdateRequest request
 	) {
-		// 로그인한 회원으로 관리자 조회
+		// 관리자 찾기
 		Admin admin = adminRepository.findByUserIdAndDeletedAtIsNull(userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.FORBIDDEN));
 
-		// 승인된 관리자나 최고 관리자만 가능
+		// 승인된 관리자만 가능
 		if (admin.getStatus() != AdminStatus.APPROVED
 			|| (admin.getRole() != AdminRole.ADMIN && admin.getRole() != AdminRole.SUPER_ADMIN)) {
 			throw new BusinessException(ErrorCode.FORBIDDEN);
 		}
 
-		// 주문 ID로 삭제되지 않은 주문 조회
+		// 주문 찾기
 		Order order = orderRepository.findByIdAndDeletedAtIsNull(orderId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
 
-		// 주문 상태 정의에 있는 전이만 변경 가능
+		// 상태 변경
 		if (order.getStatus() == OrderStatus.PENDING
 			&& request.getStatus() == OrderStatus.PAID) {
 			order.markPaid();
@@ -316,7 +360,7 @@ public class OrderService {
 			throw new BusinessException(ErrorCode.INVALID_INPUT);
 		}
 
-		// 변경한 주문 ID와 상태를 담은 응답 DTO 반환
+		// 반환
 		return new OrderStatusUpdateResponse(order.getId(), order.getStatus());
 	}
 }

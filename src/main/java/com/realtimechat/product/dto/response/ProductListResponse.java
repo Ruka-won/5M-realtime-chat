@@ -6,6 +6,7 @@ import com.realtimechat.product.enums.SaleType;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+/** 상품 목록 응답이다. */
 @Getter
 @RequiredArgsConstructor
 public class ProductListResponse {

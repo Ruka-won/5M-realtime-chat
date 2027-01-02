@@ -5,6 +5,7 @@ import java.util.List;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+/** 관리자 주문 목록 페이지 응답이다. */
 @Getter
 @RequiredArgsConstructor
 public class AdminOrderPageResponse {
