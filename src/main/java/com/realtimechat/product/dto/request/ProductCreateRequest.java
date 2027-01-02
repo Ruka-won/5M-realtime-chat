@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 
+/** 상품 등록 요청이다. */
 @Getter
 public class ProductCreateRequest {
 

@@ -17,6 +17,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/** 주문 항목 엔티티이다. */
 @Getter
 @Entity
 @Table(name = "order_items")

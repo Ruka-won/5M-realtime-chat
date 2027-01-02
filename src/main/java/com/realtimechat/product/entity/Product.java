@@ -22,6 +22,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/** 상품 엔티티이다. */
 @Getter
 @Entity
 @Table(
@@ -86,6 +87,17 @@ public class Product extends BaseEntity {
 		this.saleType = saleType;
 	}
 
+	/**
+	 * 상품 정보를 수정한다.
+	 *
+	 * @param name 상품명
+	 * @param price 가격
+	 * @param stock 재고
+	 * @param description 설명
+	 * @param imageUrl 이미지 URL
+	 * @param status 상품 상태
+	 * @param saleType 판매 유형
+	 */
 	public void update(
 		String name,
 		Integer price,
@@ -104,9 +116,15 @@ public class Product extends BaseEntity {
 		this.saleType = saleType;
 	}
 
+	/**
+	 * 재고를 차감한다.
+	 *
+	 * @param quantity 차감할 수량
+	 */
 	public void decreaseStock(Integer quantity) {
 		this.stock -= quantity;
 
+		// 재고 0이면 품절
 		if (this.stock == 0) {
 			this.status = ProductStatus.SOLDOUT;
 		}

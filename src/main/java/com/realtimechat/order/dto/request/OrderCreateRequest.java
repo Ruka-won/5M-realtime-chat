@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 
+/** 주문 생성 요청이다. */
 @Getter
 public class OrderCreateRequest {
 

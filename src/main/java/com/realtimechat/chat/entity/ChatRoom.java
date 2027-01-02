@@ -1,13 +1,18 @@
-package com.realtimechat.chat.domain;
+package com.realtimechat.chat.entity;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
+
+import com.realtimechat.order.entity.Order;
+import com.realtimechat.user.entity.User;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -17,37 +22,30 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(
-	name = "chat_messages",
-	indexes = @Index(name = "idx_chat_messages_room_id", columnList = "chat_room_id, id")
-)
+@Table(name = "chat_rooms")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
-public class ChatMessage {
+public class ChatRoom {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@Column(name = "chat_room_id", nullable = false)
-	private Long chatRoomId;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "order_id", unique = true)
+	private Order order;
 
-	@Column(nullable = false)
-	private Long senderId;
-
-	@Column(nullable = false, length = 20)
-	private String senderRole; // MEMBER, ADMIN, SYSTEM
-
-	@Column(nullable = false, columnDefinition = "TEXT")
-	private String content;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "user_id")
+	private User user;
 
 	@Column(nullable = false, updatable = false)
-	private Instant createdAt;
+	private LocalDateTime createdAt;
 
 	@PrePersist
 	void onCreate() {
-		this.createdAt = Instant.now();
+		this.createdAt = LocalDateTime.now();
 	}
 }

@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 
+/** 장바구니 수량 변경 요청이다. */
 @Getter
 public class CartItemUpdateRequest {
 

@@ -5,6 +5,7 @@ import com.realtimechat.order.enums.OrderStatus;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 
+/** 관리자 주문 상태 변경 요청이다. */
 @Getter
 public class OrderStatusUpdateRequest {
 

@@ -17,6 +17,7 @@ import com.realtimechat.payment.enums.PaymentStatus;
 import com.realtimechat.payment.repository.PaymentRepository;
 import com.realtimechat.payment.repository.RefundRepository;
 
+/** 주문 결제 확인·환불 서비스이다. */
 @Service
 public class OrderPaymentService {
 
@@ -37,26 +38,38 @@ public class OrderPaymentService {
 		this.portOneClient = portOneClient;
 	}
 
+	/**
+	 * 결제를 확인한다.
+	 *
+	 * @param userId 로그인한 회원 ID
+	 * @param orderId 주문 ID
+	 * @param paymentId 결제 ID
+	 * @return 결제 확인 결과
+	 * @throws BusinessException 본인 주문이 아니면 ORDER_NOT_FOUND
+	 * @throws IllegalArgumentException 주문·결제가 없거나 금액이 다르면
+	 * @throws IllegalStateException 취소·환불됐거나 이미 완료됐거나 결제 완료 상태가 아니면
+	 */
 	@Transactional
 	public ConfirmResult confirmPayment(Long userId, Long orderId, String paymentId) {
-		// 락 순서 통일: Order -> Payment
+		// 주문 찾기
 		Order order = orderRepository.findByIdForUpdate(orderId)
 			.orElseThrow(() -> new IllegalArgumentException("주문이 없습니다. orderId=" + orderId));
 
-		// 주문한 사람이 본인인지 확인
+		// 본인 확인
 		if(!order.getUser().getId().equals(userId)) {
 			throw new BusinessException(ErrorCode.ORDER_NOT_FOUND);
 		}
 
+		// 결제 찾기
 		Payment payment = paymentRepository.findByOrderIdForUpdate(orderId)
 			.orElseThrow(() -> new IllegalArgumentException("결제 정보가 없습니다. orderId=" + orderId));
 
-		// 상태 역전 방지
+		// 취소·환불 확인
 		if (payment.getStatus() == PaymentStatus.CANCELLED) {
 			throw new IllegalStateException("취소/환불된 결제는 확인할 수 없습니다. orderId=" + orderId);
 		}
 
-		// 동일 paymentId 재요청은 멱등 반환, 다른 paymentId는 충돌 차단
+		// 이미 결제됐는지 확인
 		if (payment.getStatus() == PaymentStatus.PAID) {
 			if (Objects.equals(payment.getPaymentId(), paymentId)) {
 				return new ConfirmResult(
@@ -71,12 +84,15 @@ public class OrderPaymentService {
 			);
 		}
 
+		// 포트원 결제 조회
 		var paymentInfo = portOneClient.getPayment(paymentId);
 
+		// 결제 상태 확인
 		if (!"PAID".equalsIgnoreCase(paymentInfo.status())) {
 			throw new IllegalStateException("결제 완료 상태가 아닙니다. status=" + paymentInfo.status());
 		}
 
+		// 금액 확인
 		Integer paidAmount = toIntegerAmount(paymentInfo.amount());
 		Integer orderAmount = toIntegerAmount(order.getTotalAmount());
 		if (!Objects.equals(orderAmount, paidAmount)) {
@@ -85,9 +101,11 @@ public class OrderPaymentService {
 			);
 		}
 
+		// 상태 변경
 		payment.markPaid(paymentId, paidAmount);
 		order.markPaid();
 
+		// 반환
 		return new ConfirmResult(
 			order.getId(),
 			payment.getPaymentId(),
@@ -96,21 +114,33 @@ public class OrderPaymentService {
 		);
 	}
 
+	/**
+	 * 결제를 환불한다.
+	 *
+	 * @param userId 로그인한 회원 ID
+	 * @param orderId 주문 ID
+	 * @param reason 환불 사유
+	 * @return 환불 결과
+	 * @throws BusinessException 본인 주문이 아니면 ORDER_NOT_FOUND
+	 * @throws IllegalArgumentException 주문·결제가 없으면
+	 * @throws IllegalStateException 결제 완료 상태가 아니거나 이미 환불됐으면
+	 */
 	@Transactional
 	public RefundResult refundPayment(Long userId, Long orderId, String reason) {
-		// 락 순서 통일: Order -> Payment
+		// 주문 찾기
 		Order order = orderRepository.findByIdForUpdate(orderId)
 			.orElseThrow(() -> new IllegalArgumentException("주문이 없습니다. orderId=" + orderId));
 
-		// 주문한 사람이 본인인지 확인
+		// 본인 확인
 		if (!order.getUser().getId().equals(userId)) {
 			throw new BusinessException(ErrorCode.ORDER_NOT_FOUND);
 		}
 
+		// 결제 찾기
 		Payment payment = paymentRepository.findByOrderIdForUpdate(orderId)
 			.orElseThrow(() -> new IllegalArgumentException("결제 정보가 없습니다. orderId=" + orderId));
 
-		// 이미 환불 이력이 있으면 멱등/중복 방지
+		// 이미 환불됐는지 확인
 		if (refundRepository.existsByOrder_Id(orderId) || payment.getStatus() == PaymentStatus.CANCELLED) {
 			return new RefundResult(
 				order.getId(),
@@ -120,20 +150,21 @@ public class OrderPaymentService {
 			);
 		}
 
+		// 결제 상태 확인
 		if (payment.getStatus() != PaymentStatus.PAID) {
 			throw new IllegalStateException("결제 완료 상태만 환불할 수 있습니다. status=" + payment.getStatus());
 		}
 
 		String safeReason = (reason == null || reason.isBlank()) ? "고객 환불 요청" : reason;
 
-		// 1. 포트원 취소 호출
+		// 포트원 취소
 		portOneClient.cancelPayment(payment.getPaymentId(), safeReason);
 
-		// 2. 결제/주문 상태 전환
+		// 상태 변경
 		payment.markCancelled();
 		order.markRefunded();
 
-		// 3. 환불 이력 저장 (refunds.order_id unique 제약 대비)
+		// 환불 이력 저장
 		Refund refund = Refund.builder()
 			.order(order)
 			.reason(safeReason)
@@ -145,6 +176,7 @@ public class OrderPaymentService {
 			throw new IllegalStateException("이미 환불 처리된 주문입니다. orderId=" + orderId, e);
 		}
 
+		// 반환
 		return new RefundResult(
 			order.getId(),
 			payment.getPaymentId(),
@@ -166,7 +198,9 @@ public class OrderPaymentService {
 		throw new IllegalStateException("지원하지 않는 금액 타입입니다: " + amount);
 	}
 
+	/** 결제 확인 결과이다. */
 	public record ConfirmResult(Long orderId, String paymentId, String status, String message) {}
 
+	/** 환불 결과이다. */
 	public record RefundResult(Long orderId, String paymentId, String status, String message) {}
 }

@@ -1,5 +1,6 @@
 package com.realtimechat.order.enums;
 
+/** 주문 상태이다. */
 public enum OrderStatus {
 	/** 주문 대기 */
 	PENDING,

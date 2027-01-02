@@ -16,6 +16,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/** 장바구니 엔티티이다. */
 @Getter
 @Entity
 @Table(name = "carts")
